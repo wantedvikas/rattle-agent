@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs INSIDE the codespace (x86_64 Linux). Builds Rattle once (~6.5 h on 4 cores / 16 GB), then warms the library proofs (~16 min).
+# Runs on x86_64 Linux: inside the codespace, or on your own Linux machine / WSL2. Builds Rattle once (~6.5 h on 4 cores / 16 GB), then warms the library proofs (~16 min).
 # Start it in the background:  nohup bash scripts/setup.sh > ~/setup.log 2>&1 &
 set -euo pipefail
 cd ~

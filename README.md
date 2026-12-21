@@ -61,6 +61,30 @@ You need the [GitHub CLI](https://cli.github.com) (`gh`).
 
 Stop the codespace when you're done (`gh codespace stop -c <name>`); the build stays in it.
 
+## Run it locally (x86_64 Linux, no Codespace)
+
+Rattle needs **x86_64 Linux**. That means a Linux PC, a Windows PC with **WSL2** (Ubuntu), or a cloud VM. An Apple Silicon Mac can't build it natively; use the Codespace above.
+
+What you need (from Rattle's own docs): [rustup](https://rustup.rs), Bash 4.4+, GNU coreutils 8.31+, git and curl. Rattle asks for 12 cores and 32 GB of RAM; it also built for us on 4 cores and 16 GB, just slower. Keep about 20 GB of disk free.
+
+1. Install the tools (Ubuntu / Debian / WSL2):
+
+       sudo apt update && sudo apt install -y build-essential git curl
+       curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+       source ~/.cargo/env
+
+2. Get this repo and build Rattle (the same script the Codespace uses; it puts Rattle in `~/rattle` and Bazel in `~/bin`):
+
+       git clone https://github.com/wantedvikas/rattle-agent.git && cd rattle-agent
+       nohup bash scripts/setup.sh > ~/setup.log 2>&1 &
+       tail -f ~/setup.log      # done when it prints RATTLE READY
+
+3. Check a crate on the same machine:
+
+       RATTLE_LOCAL=1 scripts/rcheck demo/sift
+
+With an agent, tell it to use `RATTLE_LOCAL=1` instead of `RATTLE_CODESPACE`.
+
 ## Use it with an agent
 
 Open this folder in Claude Code. The skill in `.claude/skills/rattle-agent` tells it to read Anthropic's own Rattle and AnTT skills from the codespace, to check every change with `rcheck`, and never to pass a proof by weakening a contract. Then ask, for example:

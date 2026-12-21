@@ -1,11 +1,16 @@
 #!/usr/bin/env bash
-# Runs on YOUR machine (Mac, Windows/WSL, Linux). Sends a crate folder to the codespace, checks every proof, prints what is still open.
-# Usage: RATTLE_CODESPACE=<name from `gh codespace list`> scripts/rcheck path/to/crate
+# Checks every proof in a crate folder and prints what is still open.
+# Codespace:  RATTLE_CODESPACE=<name from `gh codespace list`> scripts/rcheck path/to/crate
+# Local x86_64 Linux (after scripts/setup.sh):  RATTLE_LOCAL=1 scripts/rcheck path/to/crate
 set -euo pipefail
-CS=${RATTLE_CODESPACE:?set RATTLE_CODESPACE to your codespace name}
 DIR=${1:?usage: rcheck path/to/crate}
 NAME=$(basename "$DIR")
-tar czf - -C "$(dirname "$DIR")" "$NAME" | gh codespace ssh -c "$CS" -- "
-  set -e; mkdir -p ~/rattle/rattle/work && rm -rf ~/rattle/rattle/work/$NAME && tar xzf - -C ~/rattle/rattle/work 2>/dev/null
+JOB="set -e; mkdir -p ~/rattle/rattle/work && rm -rf ~/rattle/rattle/work/$NAME && tar xzf - -C ~/rattle/rattle/work 2>/dev/null
   cd ~/rattle/rattle && ~/bin/bazel build //work/$NAME 2>&1 | grep -vE '^\[|^Analyzing|^Loading|^  bazel-bin|^INFO: (Invocation|Streaming)'
   exit \${PIPESTATUS[0]}"
+if [ "${RATTLE_LOCAL:-}" = 1 ]; then
+  tar czf - -C "$(dirname "$DIR")" "$NAME" | bash -c "$JOB"
+else
+  CS=${RATTLE_CODESPACE:?set RATTLE_CODESPACE to your codespace name, or RATTLE_LOCAL=1 on x86_64 Linux}
+  tar czf - -C "$(dirname "$DIR")" "$NAME" | gh codespace ssh -c "$CS" -- "$JOB"
+fi

@@ -9,11 +9,13 @@ Rattle only runs on x86_64 Linux and its compiler takes hours to build, so it li
 
 ## Before you start
 
-1. `RATTLE_CODESPACE` must be set (`gh codespace list` shows the name). If `rcheck` says it is missing, ask the user for it.
+1. Either `RATTLE_CODESPACE` is set (`gh codespace list` shows the name), or the user is on x86_64 Linux with Rattle built by `scripts/setup.sh`, and you run `RATTLE_LOCAL=1 scripts/rcheck`. If `rcheck` says neither is set, ask the user which one.
 2. Read Anthropic's own skills once, from the codespace, and follow them: they hold the language rules, imports and tactics.
 
        gh codespace ssh -c "$RATTLE_CODESPACE" -- cat ~/rattle/skills/rattle/SKILL.md
        gh codespace ssh -c "$RATTLE_CODESPACE" -- cat ~/rattle/skills/antt/SKILL.md
+
+   Locally, read `~/rattle/skills/rattle/SKILL.md` and `~/rattle/skills/antt/SKILL.md` directly.
 
    Any other Rattle file can be read the same way (`~/rattle/rattle/docs/GUIDE.md`, `~/rattle/rattle/tests/programs/...`).
 
