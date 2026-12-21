@@ -7,5 +7,6 @@ pub fn share(bill: u32, people: u32) -> Option<u32>
     if people == 0 {
         return None;
     }
+    // round down: nobody pays more than the bill
     Some(bill / people)
 }

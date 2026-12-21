@@ -1,8 +1,0 @@
-Computing main repo mapping: 
-
-INFO: Analyzed target //work/last:last (1 packages loaded, 6 targets configured).
-INFO: Found 1 target...
-Target //work/last:last up-to-date:
-INFO: Elapsed time: 3.855s, Critical Path: 3.54s
-INFO: 9 processes: 1 internal, 8 processwrapper-sandbox.
-INFO: Build completed successfully, 9 total actions

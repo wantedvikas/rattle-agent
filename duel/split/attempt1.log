@@ -7,28 +7,33 @@ Use --sandbox_debug to see verbose messages from the sandbox and retain the sand
 error: `share` has goals that its tactic doesn't prove
  --> work/split/src/lib.rt:4:1
   |
-4 | pub fn share(bill: u32, people: u32) -> u32
+4 | pub fn share(bill: u32, people: u32) -> Option<u32>
   | ^
       this-call : ThisCall
       args : { bill : ℕ; people : ℕ; }
       ranges : { bill : args.bill < (2 ^ 32); people : args.people < (2 ^ 32); }
-    goal nonzero_div-result, line 7 : 0 < args.people
+      if-people-eq0 : { is : args.people ≡ 0; }
+      -- no longer known: if-people-eq0
+      if-people-eq0 : { is : ¬ (args.people ≡ 0); }
+    goal overflow_add-result, line 11 : (args.bill + (args.people / 2)) < (2 ^ 32)
       -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
-      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ 0 known.args.people`, at `known.args.people` = `0`, `known.args.bill` = `0`
+      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ (Prim.Native.Nat.◌+◌ known.args.bill (Prim.Native.Nat.◌/◌ known.args.people 2)) (Prim.Native.Nat.◌^◌ 2 32)`
+      -- at `Prim.Native.Nat.◌/◌ known.args.people 2` = `1`, `known.args.bill` = `4294967295`, `known.args.people` = `2`, `Prim.Native.Nat.◌%◌ known.args.people 2` = `0`
+    goal returns, line 11 : ⟦(r : ℕ) → result ≡ Some r → r * people ≤ bill⟧ where bill = args.bill, people = args.people, result = option-Option-make-Some ℕ ((args.bill + (args.people / 2)) / args.people)
     if a goal is false, fix the code, its contract or an invariant
     otherwise answer each goal in proofs/, like this:
       from RattleGenerated.Prelude use ThisTarget
       mod proofs ⦃this_target : ThisTarget⦄ where
-      from Rattle.split.crate.needs use share-nonzero_div-result-goal
-      pub share-nonzero_div-result {𝓁} : share-nonzero_div-result-goal {𝓁}
+      from Rattle.split.crate.needs use share-overflow_add-result-goal
+      pub share-overflow_add-result {𝓁} : share-overflow_add-result-goal {𝓁}
       -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
-      share-nonzero_div-result known = grind_qf
+      share-overflow_add-result known = grind_qf
 
 found 1 error
 INFO: Found 1 target...
 Target //work/split:split failed to build
 Use --verbose_failures to see the command lines of failed build steps.
-INFO: Elapsed time: 2.682s, Critical Path: 2.38s
+INFO: Elapsed time: 3.586s, Critical Path: 3.17s
 INFO: 8 processes: 2 internal, 6 processwrapper-sandbox.
 ERROR: Build did NOT complete successfully
 shell closed: exit status 1

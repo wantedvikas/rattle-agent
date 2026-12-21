@@ -1,0 +1,13 @@
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn checkout(price: u32, off: u32, coupon: u32) -> Option<u32> {
+    if off > 100 || price > u32::MAX / 100 {
+        return None;
+    }
+    let after_off = price - price * off / 100;
+    if coupon > after_off {
+        return None;
+    }
+    Some(after_off - coupon)
+}

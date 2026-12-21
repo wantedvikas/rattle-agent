@@ -1,0 +1,8 @@
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn is_leap(year: u32) -> bool
+    ensures { result ≡ ((eqb (year % 4) 0 && not (eqb (year % 100) 0)) || eqb (year % 400) 0) }
+{
+    (year % 4 == 0 && year % 100 != 0) || year % 400 == 0
+}

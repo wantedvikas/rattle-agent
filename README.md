@@ -95,13 +95,13 @@ Open this folder in Claude Code. The skill in `.claude/skills/rattle-agent` tell
 
 Other agents: point them at `.claude/skills/rattle-agent/SKILL.md`.
 
-## Claude vs Proof
+## Tests passed. Rattle said no.
 
-Claude wrote 10 everyday functions (money transfer, average, discount, binary-search midpoint...) the quick way. Rattle refused every one: 15 real bugs caught in 24 compiler runs, all 10 proved in the end.
+Claude wrote 8 everyday functions (binary search, leap year, a money transfer with a fee, bill split...). Each one passes its normal tests in plain Rust. Rattle refused all 8, and each refusal was a real bug: 5 crash on some input, 3 give a wrong answer (2000 not a leap year, 1 rupee vanishing, a group overpaying a bill). All 8 fixed and proved.
 
-<p align="center"><a href="https://wantedvikas.github.io/rattle-agent/duel.html"><img src="docs/duel.gif" width="720" alt="Claude vs Proof scoreboard"></a></p>
+<p align="center"><a href="https://wantedvikas.github.io/rattle-agent/duel.html"><img src="docs/duel.gif" width="720" alt="Tests passed, Rattle said no"></a></p>
 
-[Watch all 10](https://wantedvikas.github.io/rattle-agent/duel.html) · raw logs in [duel/](duel/)
+[Watch all 8](https://wantedvikas.github.io/rattle-agent/duel.html) · tests, breaking inputs and raw logs in [duel/](duel/)
 
 ## Bonus: a graphics card, rendered by a verified ray tracer
 

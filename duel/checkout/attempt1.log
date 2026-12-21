@@ -1,0 +1,35 @@
+Computing main repo mapping: 
+
+INFO: Analyzed target //work/checkout:checkout (1 packages loaded, 6 targets configured).
+ERROR: /home/vscode/rattle/rattle/work/checkout/BUILD.bazel:3:15: Checking the theorem of //work/checkout:checkout failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //work/checkout:checkout) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name checkout --output bazel-out/k8-fastbuild/bin/work/checkout/checkout.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `checkout` has goals that its tactic doesn't prove
+ --> work/checkout/src/lib.rt:4:1
+  |
+4 | pub fn checkout(price: u32, off: u32, coupon: u32) -> Option<u32> {
+  | ^
+      this-call : ThisCall
+      args : { price : ℕ; off : ℕ; coupon : ℕ; }
+      ranges : { price : args.price < (2 ^ 32); off : args.off < (2 ^ 32); coupon : args.coupon < (2 ^ 32); }
+      if-off-gt100 : { is : args.off ≤ 100; }
+      if-coupon-price : { is : args.coupon ≤ args.price; }
+      if-price : { is : args.price ≤ (4294967295 / 100); }
+    goal overflow_sub-result-2, line 9 : args.coupon ≤ (args.price - ((args.price * args.off) / 100))
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.checkout.crate.needs use checkout-overflow_sub-result-2-goal
+      pub checkout-overflow_sub-result-2 {𝓁} : checkout-overflow_sub-result-2-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      checkout-overflow_sub-result-2 known = grind_qf
+
+found 1 error
+INFO: Found 1 target...
+Target //work/checkout:checkout failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 3.088s, Critical Path: 2.71s
+INFO: 8 processes: 2 internal, 6 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+shell closed: exit status 1

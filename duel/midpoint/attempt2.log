@@ -1,35 +1,8 @@
 Computing main repo mapping: 
 
 INFO: Analyzed target //work/midpoint:midpoint (1 packages loaded, 6 targets configured).
-ERROR: /home/vscode/rattle/rattle/work/midpoint/BUILD.bazel:3:15: Checking the theorem of //work/midpoint:midpoint failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //work/midpoint:midpoint) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name midpoint --output bazel-out/k8-fastbuild/bin/work/midpoint/midpoint.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)
-
-Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
-error: `midpoint` has goals that its tactic doesn't prove
- --> work/midpoint/src/lib.rt:4:1
-  |
-4 | pub fn midpoint(lo: u32, hi: u32) -> u32
-  | ^
-      this-call : ThisCall
-      args : { lo : ℕ; hi : ℕ; }
-      ranges : { lo : args.lo < (2 ^ 32); hi : args.hi < (2 ^ 32); }
-    goal overflow_add-result, line 8 : (args.lo + args.hi) < (2 ^ 32)
-      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
-      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ (Prim.Native.Nat.◌+◌ known.args.lo known.args.hi) (Prim.Native.Nat.◌^◌ 2 32)`, at `known.args.lo`
-      -- = `4294967295`, `known.args.hi` = `1`
-    if a goal is false, fix the code, its contract or an invariant
-    otherwise answer each goal in proofs/, like this:
-      from RattleGenerated.Prelude use ThisTarget
-      mod proofs ⦃this_target : ThisTarget⦄ where
-      from Rattle.midpoint.crate.needs use midpoint-overflow_add-result-goal
-      pub midpoint-overflow_add-result {𝓁} : midpoint-overflow_add-result-goal {𝓁}
-      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
-      midpoint-overflow_add-result known = grind_qf
-
-found 1 error
 INFO: Found 1 target...
-Target //work/midpoint:midpoint failed to build
-Use --verbose_failures to see the command lines of failed build steps.
-INFO: Elapsed time: 2.632s, Critical Path: 2.35s
-INFO: 7 processes: 1 action cache hit, 2 internal, 5 processwrapper-sandbox.
-ERROR: Build did NOT complete successfully
-shell closed: exit status 1
+Target //work/midpoint:midpoint up-to-date:
+INFO: Elapsed time: 3.301s, Critical Path: 2.90s
+INFO: 8 processes: 1 action cache hit, 1 internal, 7 processwrapper-sandbox.
+INFO: Build completed successfully, 8 total actions

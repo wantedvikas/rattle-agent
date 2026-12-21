@@ -1,0 +1,13 @@
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn is_sorted(items: &[u32]) -> bool {
+    let mut i = 0;
+    while i + 1 < items.len() {
+        if items[i] > items[i + 1] {
+            return false;
+        }
+        i += 1;
+    }
+    true
+}

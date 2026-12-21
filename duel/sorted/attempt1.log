@@ -1,0 +1,61 @@
+Computing main repo mapping: 
+
+INFO: Analyzed target //work/sorted:sorted (1 packages loaded, 6 targets configured).
+ERROR: /home/vscode/rattle/rattle/work/sorted/BUILD.bazel:3:15: Checking the theorem of //work/sorted:sorted failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //work/sorted:sorted) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name sorted --output bazel-out/k8-fastbuild/bin/work/sorted/sorted.theorem --threads 12 --logic-hashes bazel-out/k8-fastbuild/bin/bazel/logic.hashes ... (remaining 108 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `is_sorted` has goals that proofs/ doesn't answer
+ --> work/sorted/src/lib.rt:4:1
+  |
+4 | pub fn is_sorted(items: &[u32]) -> bool {
+  | ^
+    given loop-i : is_sorted-loop-i → Type κ
+    given loop-i-measure : is_sorted-loop-i-measure → ℕ
+      -- is_sorted-loop-i is { this-call : ThisCall; args : { items : slice-RefSlice-Value ℕ; }; items : slice-RefSlice-Value ℕ; i : ℕ; i-initial : ℕ; target : Target; }
+      -- is_sorted-loop-i-measure is { args : { items : List ℕ; }; items : List ℕ; i : ℕ; }
+      this-call : ThisCall
+      args : { items : slice-RefSlice-Value ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { items-length : (2 * (length args.items.now)) < (address_space target); items-items : EachItem ℕ (λ item. item < (2 ^ 32)) args.items.now; }
+    goal loop-i-init, line 6 : is_sorted.loop-i { this-call = this-call; args = args; items = args.items; i = 0; i-initial = 0; target = target; }
+      loop-i : { i : ℕ; invariant : is_sorted.loop-i { this-call = this-call; args = args; items = args.items; i = loop-i.i; i-initial = 0; target = target; }; }
+      ranges-loop-i : { i : loop-i.i < (address_space target); }
+      len : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = args.items, result = len.result; }; range : len.result < (address_space target); }
+    goal overflow_sub-len, line 6 : 1 ≤ len.result
+      loop-i-test : { is : loop-i.i < (len.result - 1); }
+    goal in_bounds-items, line 7 : loop-i.i < (length args.items.now)
+      element-items : { value : ℕ; is : get_elem? args.items.now loop-i.i ≡ Some element-items.value; }
+      ranges-items : { value : element-items.value < (2 ^ 32); }
+    goal overflow_add-i, line 7 : (loop-i.i + 1) < (address_space target)
+    goal in_bounds-items-2, line 7 : (loop-i.i + 1) < (length args.items.now)
+      element-items-2 : { value : ℕ; is : get_elem? args.items.now (loop-i.i + 1) ≡ Some element-items-2.value; }
+      ranges-items-2 : { value : element-items-2.value < (2 ^ 32); }
+      if-items-items : { is : element-items.value ≤ element-items-2.value; }
+    goal overflow_add-i-2, line 10 : (loop-i.i + 1) < (address_space target)
+      i : { result : ℕ; is : i.result ≡ loop-i.i + 1; range : i.result < (address_space target); }
+    goal loop-i-preserved, line 6 : is_sorted.loop-i { this-call = this-call; args = args; items = args.items; i = i.result; i-initial = 0; target = target; }
+    goal loop-i-smaller, line 6 : (is_sorted.loop-i-measure { args = { items = args.items.now; }; items = args.items.now; i = i.result; }) < (is_sorted.loop-i-measure { args = { items = args.items.now; }; items = args.items.now; i = loop-i.i; })
+    give those in proofs/Invariants.antt, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod invariants ⦃this_target : ThisTarget⦄ where
+      from Rattle.sorted.crate.given use is_sorted-given
+      abbrev pub is_sorted {𝓁} : is_sorted-given {𝓁, _}
+      is_sorted = record { loop-i = ..; loop-i-measure = ..; }
+    answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.sorted.crate.needs use is_sorted-loop-i-init-goal
+      pub is_sorted-loop-i-init {𝓁} : is_sorted-loop-i-init-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      is_sorted-loop-i-init known = grind_qf
+
+found 1 error
+INFO: Found 1 target...
+Target //work/sorted:sorted failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 2.902s, Critical Path: 2.56s
+INFO: 8 processes: 2 internal, 6 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+shell closed: exit status 1

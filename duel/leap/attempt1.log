@@ -1,0 +1,56 @@
+Computing main repo mapping: 
+
+INFO: Analyzed target //work/leap:leap (1 packages loaded, 6 targets configured).
+ERROR: /home/vscode/rattle/rattle/work/leap/BUILD.bazel:3:15: Checking the theorem of //work/leap:leap failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //work/leap:leap) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name leap --output bazel-out/k8-fastbuild/bin/work/leap/leap.theorem --threads 12 --logic-hashes bazel-out/k8-fastbuild/bin/bazel/logic.hashes --logic ... (remaining 107 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `is_leap` has goals that its tactic doesn't prove
+ --> work/leap/src/lib.rt:4:1
+  |
+4 | pub fn is_leap(year: u32) -> bool
+  | ^
+      this-call : ThisCall
+      args : { year : ℕ; }
+      ranges : { year : args.year < (2 ^ 32); }
+      after-if-year-eq0 : { value : Bool; branch :
+      | inl way
+        if-year-eq0 : { is : args.year % 4 ≡ 0; }
+        if-year-ne0 : { is : ¬ (args.year % 100 ≡ 0); }
+        value-is : after-if-year-eq0.value ≡ true
+      | inr way
+        not-then-year-eq0 : { branch :
+        | inl way
+          if-year-eq0 : { is : ¬ (args.year % 4 ≡ 0); }
+        | inr way
+          if-year-eq0 : { is : args.year % 4 ≡ 0; }
+          if-year-ne0 : { is : args.year % 100 ≡ 0; }
+        }
+        value-is : after-if-year-eq0.value ≡ false
+      }
+    goal returns, line 7 : ⟦result ≡ ((eqb (year % 4) 0 && not (eqb (year % 100) 0)) || eqb (year % 400) 0)⟧ where year = args.year, result = after-if-year-eq0.value
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.leap.contracts.is_leap-ensures-as-written {𝓁} record {} known.this-call known.args.year known.after-if-year-eq0.value`
+      -- at `std.Bool.◌||◌ (std.Bool.◌&&◌ (native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.year 4) 0) (std.Bool.not (native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.year 100) 0))) (native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.year 400) 0)`
+      -- = `std.Bool.true`, `known.after-if-year-eq0.value` = `std.Bool.false`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ known.args.year 4) 0` = `Prim.Native.Nat.eq`
+      -- `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.year 4) 0` = `std.Bool.true`, `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ known.args.year 100) 0` = `Prim.Native.Nat.eq`
+      -- `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.year 100) 0` = `std.Bool.true`, `std.Bool.not (native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.year 100) 0)` = `std.Bool.false`
+      -- `std.Bool.◌&&◌ (native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.year 4) 0) (std.Bool.not (native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.year 100) 0))` = `std.Bool.false`
+      -- `Prim.Native.Nat.compare (Prim.Native.Nat.◌%◌ known.args.year 400) 0` = `Prim.Native.Nat.eq`, `native.Bool.eqb (Prim.Native.Nat.◌%◌ known.args.year 400) 0` = `std.Bool.true`
+      -- `known.args.year` = `0`, `Prim.Native.Nat.◌%◌ known.args.year 4` = `0`, and 5 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.leap.crate.needs use is_leap-returns-goal
+      pub is_leap-returns {𝓁} : is_leap-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      is_leap-returns known = grind_qf
+
+found 1 error
+INFO: Found 1 target...
+Target //work/leap:leap failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 6.589s, Critical Path: 6.00s
+INFO: 8 processes: 2 internal, 6 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+shell closed: exit status 1

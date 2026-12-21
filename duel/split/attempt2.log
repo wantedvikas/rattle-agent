@@ -3,6 +3,6 @@ Computing main repo mapping:
 INFO: Analyzed target //work/split:split (1 packages loaded, 6 targets configured).
 INFO: Found 1 target...
 Target //work/split:split up-to-date:
-INFO: Elapsed time: 3.768s, Critical Path: 3.47s
-INFO: 9 processes: 1 internal, 8 processwrapper-sandbox.
-INFO: Build completed successfully, 9 total actions
+INFO: Elapsed time: 3.217s, Critical Path: 2.80s
+INFO: 8 processes: 1 action cache hit, 1 internal, 7 processwrapper-sandbox.
+INFO: Build completed successfully, 8 total actions

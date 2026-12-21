@@ -1,0 +1,59 @@
+Computing main repo mapping: 
+
+INFO: Analyzed target //work/fee:fee (1 packages loaded, 6 targets configured).
+ERROR: /home/vscode/rattle/rattle/work/fee/BUILD.bazel:3:15: Checking the theorem of //work/fee:fee failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //work/fee:fee) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name fee --output bazel-out/k8-fastbuild/bin/work/fee/fee.theorem --threads 12 --logic-hashes bazel-out/k8-fastbuild/bin/bazel/logic.hashes --logic ... (remaining 107 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `pay` has goals that its tactic doesn't prove
+ --> work/fee/src/lib.rt:4:1
+  |
+4 | pub fn pay(from: u32, to: u32, bank: u32, amount: u32) -> Option<(u32, u32, u32)>
+  | ^
+      this-call : ThisCall
+      args : { from : ℕ; to : ℕ; bank : ℕ; amount : ℕ; }
+      ranges : { from : args.from < (2 ^ 32); to : args.to < (2 ^ 32); bank : args.bank < (2 ^ 32); amount : args.amount < (2 ^ 32); }
+      if-amount-from : { is : args.amount ≤ args.from; }
+      if-to-amount : { is : args.to ≤ (4294967295 - args.amount); }
+      -- no longer known: if-amount-from, if-to-amount
+      after-if-amount-from-2 : { branch :
+      | inl way
+        after-if-amount-from-3 : { branch :
+        | inl way
+          if-amount-from : { is : args.from < args.amount; }
+        | inr way
+          if-amount-from : { is : args.amount ≤ args.from; }
+          if-to-amount : { is : (4294967295 - args.amount) < args.to; }
+        }
+      | inr way
+        if-amount-from : { is : args.amount ≤ args.from; }
+        if-to-amount : { is : args.to ≤ (4294967295 - args.amount); }
+        if-bank-amount : { is : (4294967295 - args.amount) < args.bank; }
+      }
+      -- no longer known: after-if-amount-from-2
+      if-amount-from : { is : args.amount ≤ args.from; }
+      if-to-amount : { is : args.to ≤ (4294967295 - args.amount); }
+      if-bank-amount : { is : args.bank ≤ (4294967295 - args.amount); }
+      to_receiver : { result : ℕ; is : to_receiver.result ≡ args.amount - (args.amount / 50); range : to_receiver.result < (2 ^ 32); }
+      to_bank : { result : ℕ; is : to_bank.result ≡ (args.amount / 100) * 2; range : to_bank.result < (2 ^ 32); }
+    goal returns, line 13 : ⟦(p : _) → result ≡ Some p → p.0 + p.1 + p.2 ≡ from + to + bank⟧ where from = args.from, to = args.to, bank = args.bank, result = option-Option-make-Some (TupleOf (cons ℕ (cons ℕ (cons ℕ nil)))) { 0 = args.from - args.amount; 1 = args.to + to_receiver.result; 2 = args.bank + to_bank.result; }
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `std.Path.◌≡◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌+◌ p.0 p.1) p.2) (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌+◌ known.args.from known.args.to) known.args.bank)`
+      -- at `known.args.from` = `50`, `known.args.bank` = `0`, `known.args.to` = `0`, `p.1` = `49`, `p.0` = `0`, `p.2` = `0`, `known.args.amount` = `50`, `known.to_receiver.result` = `49`, `Prim.Native.Nat.◌/◌ known.args.amount 50` = `1`, `Prim.Native.Nat.◌-◌ known.args.amount (Prim.Native.Nat.◌/◌ known.args.amount 50)`
+      -- = `49`, `Prim.Native.Nat.◌-◌ 4294967295 known.args.amount` = `4294967245`, `Prim.Native.Nat.◌%◌ known.args.amount 100` = `50`, and 4 more terms
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.fee.crate.needs use pay-returns-goal
+      pub pay-returns {𝓁} : pay-returns-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      pay-returns known = grind_qf
+
+found 1 error
+INFO: Found 1 target...
+Target //work/fee:fee failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 5.071s, Critical Path: 4.53s
+INFO: 8 processes: 2 internal, 6 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+shell closed: exit status 1

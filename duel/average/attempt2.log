@@ -1,59 +1,8 @@
 Computing main repo mapping: 
 
 INFO: Analyzed target //work/average:average (1 packages loaded, 6 targets configured).
-ERROR: /home/vscode/rattle/rattle/work/average/BUILD.bazel:3:15: Checking the theorem of //work/average:average failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //work/average:average) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name average --output bazel-out/k8-fastbuild/bin/work/average/average.theorem --threads 12 --logic-hashes bazel-out/k8-fastbuild/bin/bazel/logic.hashes ... (remaining 108 arguments skipped)
-
-Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
-error: `average` has goals that its tactic doesn't prove
- --> work/average/src/lib.rt:4:1
-  |
-4 | pub fn average(items: &[u32]) -> Option<u32> {
-  | ^
-    given loop-x : average-loop-x → Type κ
-      -- average-loop-x is { this-call : ThisCall; args : { items : slice-RefSlice-Value ℕ; }; items : slice-RefSlice-Value ℕ; sum : ℕ; sum-initial : ℕ; x-iterator : slice-iter-Iter-Value ℕ; x-iterator-initial : slice-iter-Iter-Value ℕ; target : Target; }
-      -- each loop's invariant is ⊤ until Invariants.antt gives these
-      this-call : ThisCall
-      args : { items : slice-RefSlice-Value ℕ; }
-      target : Target
-      target-width : address_space target ≡ 2 ^ usize_bits
-      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
-      ranges : { items-length : (2 * (length args.items.now)) < (address_space target); items-items : EachItem ℕ (λ item. item < (2 ^ 32)) args.items.now; }
-      len : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = args.items, result = len.result; }; range : len.result < (address_space target); }
-      if-len-eq0 : { is : ¬ (len.result ≡ 0); }
-      into_iter : { result : slice-iter-Iter-Value ℕ; ensures : { value : ⟦into_iter_gives self result⟧ where self = args.items, result = into_iter.result; }; }
-      loop-x : { sum : ℕ; x-iterator : slice-iter-Iter-Value ℕ; is-finite : ((slice-iter-impl-Iterator-for-Iter-a-T-members ℕ).remaining.at_most loop-x.x-iterator) < endless; invariant : ⊤; }
-      ranges-loop-x : { sum : loop-x.sum < (2 ^ 32); }
-      borrow-next : { new : slice-iter-Iter-Value ℕ; }
-      next : { result : option-Option-Value (RefValue ℕ); ensures : { value : ⟦next_gives self.old result self.new⟧ where self = { old = loop-x.x-iterator; new = borrow-next.new; }, result = next.result; }; range-variants : { Some : (this-field-0 : RefValue ℕ) → (next.result ≡ option-Option-make-Some (RefValue ℕ) this-field-0) → this-field-0.now < (2 ^ 32); }; }
-      in-Some : { field-0 : RefValue ℕ; is : next.result ≡ option-Option-make-Some (RefValue ℕ) in-Some.field-0; }
-      ranges-x : { x : in-Some.field-0.now < (2 ^ 32); }
-      if-sum-x : { is : loop-x.sum ≤ (4294967295 - in-Some.field-0.now); }
-      sum : { result : ℕ; is : sum.result ≡ loop-x.sum + in-Some.field-0.now; range : sum.result < (2 ^ 32); }
-      -- no longer known: in-Some, ranges-x, if-sum-x, sum
-      in-None : { is : next.result ≡ option-Option-make-None (RefValue ℕ); }
-      drop-x-iterator : ⟦dropped self⟧ where self = borrow-next.new
-      len-2 : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = args.items, result = len-2.result; }; range : len-2.result < (address_space target); }
-    goal cast-result, line 15 : len-2.result < (2 ^ 32)
-    give those in proofs/Invariants.antt, like this:
-      from RattleGenerated.Prelude use ThisTarget
-      mod invariants ⦃this_target : ThisTarget⦄ where
-      from Rattle.average.crate.given use average-given
-      abbrev pub average {𝓁} : average-given {𝓁, _}
-      average = record { loop-x = ..; }
-    if a goal is false, fix the code, its contract or an invariant
-    otherwise answer each goal in proofs/, like this:
-      from RattleGenerated.Prelude use ThisTarget
-      mod proofs ⦃this_target : ThisTarget⦄ where
-      from Rattle.average.crate.needs use average-cast-result-goal
-      pub average-cast-result {𝓁} : average-cast-result-goal {𝓁}
-      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
-      average-cast-result known = grind_qf
-
-found 1 error
 INFO: Found 1 target...
-Target //work/average:average failed to build
-Use --verbose_failures to see the command lines of failed build steps.
-INFO: Elapsed time: 3.240s, Critical Path: 2.86s
-INFO: 8 processes: 2 internal, 6 processwrapper-sandbox.
-ERROR: Build did NOT complete successfully
-shell closed: exit status 1
+Target //work/average:average up-to-date:
+INFO: Elapsed time: 3.436s, Critical Path: 3.13s
+INFO: 8 processes: 1 action cache hit, 1 internal, 7 processwrapper-sandbox.
+INFO: Build completed successfully, 8 total actions

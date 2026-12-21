@@ -1,0 +1,13 @@
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn pay(from: u32, to: u32, bank: u32, amount: u32) -> Option<(u32, u32, u32)>
+    ensures { (p : _) → result ≡ Some p → p.0 + p.1 + p.2 ≡ from + to + bank }
+{
+    if amount > from || to > u32::MAX - amount || bank > u32::MAX - amount {
+        return None;
+    }
+    // 2% fee: compute it once, use the same number on both sides
+    let fee = amount / 50;
+    Some((from - amount, to + (amount - fee), bank + fee))
+}

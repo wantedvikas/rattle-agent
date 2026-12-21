@@ -1,0 +1,80 @@
+Computing main repo mapping: 
+
+INFO: Analyzed target //work/search:search (1 packages loaded, 6 targets configured).
+ERROR: /home/vscode/rattle/rattle/work/search/BUILD.bazel:3:15: Checking the theorem of //work/search:search failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //work/search:search) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name search --output bazel-out/k8-fastbuild/bin/work/search/search.theorem --threads 12 --logic-hashes bazel-out/k8-fastbuild/bin/bazel/logic.hashes ... (remaining 108 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `search` has goals that proofs/ doesn't answer
+ --> work/search/src/lib.rt:4:1
+  |
+4 | pub fn search(items: &[u32], key: u32) -> Option<usize> {
+  | ^
+    given loop-lo : search-loop-lo → Type κ
+    given loop-lo-measure : search-loop-lo-measure → ℕ
+      -- search-loop-lo is { this-call : ThisCall; args : { items : slice-RefSlice-Value ℕ; key : ℕ; }; items : slice-RefSlice-Value ℕ; key : ℕ; lo : ℕ; lo-initial : ℕ; hi : ℕ; hi-initial : ℕ; target : Target; }
+      -- search-loop-lo-measure is { args : { items : List ℕ; key : ℕ; }; items : List ℕ; key : ℕ; lo : ℕ; hi : ℕ; }
+      this-call : ThisCall
+      args : { items : slice-RefSlice-Value ℕ; key : ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { items-length : (2 * (length args.items.now)) < (address_space target); items-items : EachItem ℕ (λ item. item < (2 ^ 32)) args.items.now; key : args.key < (2 ^ 32); }
+      len : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = args.items, result = len.result; }; range : len.result < (address_space target); }
+      if-len-eq0 : { is : ¬ (len.result ≡ 0); }
+      len-2 : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = args.items, result = len-2.result; }; range : len-2.result < (address_space target); }
+    goal overflow_sub-hi, line 9 : 1 ≤ len-2.result
+      hi : { result : ℕ; is : hi.result ≡ len-2.result - 1; range : hi.result < (address_space target); }
+    goal loop-lo-init, line 10 : search.loop-lo { this-call = this-call; args = args; items = args.items; key = args.key; lo = 0; hi = hi.result; lo-initial = 0; hi-initial = hi.result; target = target; }
+      loop-lo : { lo : ℕ; hi : ℕ; invariant : search.loop-lo { this-call = this-call; args = args; items = args.items; key = args.key; lo = loop-lo.lo; hi = loop-lo.hi; lo-initial = 0; hi-initial = hi.result; target = target; }; }
+      ranges-loop-lo : { lo : loop-lo.lo < (address_space target); hi : loop-lo.hi < (address_space target); }
+      loop-lo-test : { is : loop-lo.lo ≤ loop-lo.hi; }
+    goal overflow_sub-mid, line 11 : loop-lo.lo ≤ loop-lo.hi
+    goal overflow_add-mid, line 11 : (loop-lo.lo + ((loop-lo.hi - loop-lo.lo) / 2)) < (address_space target)
+      mid : { result : ℕ; is : mid.result ≡ loop-lo.lo + ((loop-lo.hi - loop-lo.lo) / 2); range : mid.result < (address_space target); }
+    goal in_bounds-items, line 12 : mid.result < (length args.items.now)
+      element-items : { value : ℕ; is : get_elem? args.items.now mid.result ≡ Some element-items.value; }
+      ranges-items : { value : element-items.value < (2 ^ 32); }
+      if-items-key : { is : ¬ (element-items.value ≡ args.key); }
+      if-items-key-2 : { is : element-items.value < args.key; }
+    goal overflow_add-lo, line 16 : (mid.result + 1) < (address_space target)
+      -- no longer known: if-items-key-2
+      if-items-key-2 : { is : args.key ≤ element-items.value; }
+    goal overflow_sub-hi-else-items-key, line 18 : 1 ≤ mid.result
+      -- no longer known: if-items-key-2
+      if-items-key-2 : { hi : ℕ; lo : ℕ; branch :
+      | inl way
+        if-items-key-2 : { is : element-items.value < args.key; }
+        lo : { result : ℕ; is : lo.result ≡ mid.result + 1; range : lo.result < (address_space target); }
+        hi-is : if-items-key-2.hi ≡ loop-lo.hi
+        lo-is : if-items-key-2.lo ≡ lo.result
+      | inr way
+        if-items-key-2 : { is : args.key ≤ element-items.value; }
+        hi-2 : { result : ℕ; is : hi-2.result ≡ mid.result - 1; range : hi-2.result < (address_space target); }
+        hi-is : if-items-key-2.hi ≡ hi-2.result
+        lo-is : if-items-key-2.lo ≡ loop-lo.lo
+      }
+      ranges-if-items-key-2 : { hi; lo; }
+    goal loop-lo-preserved, line 10 : search.loop-lo { this-call = this-call; args = args; items = args.items; key = args.key; lo = if-items-key-2.lo; hi = if-items-key-2.hi; lo-initial = 0; hi-initial = hi.result; target = target; }
+    goal loop-lo-smaller, line 10 : (search.loop-lo-measure { args = { items = args.items.now; key = args.key; }; items = args.items.now; key = args.key; lo = if-items-key-2.lo; hi = if-items-key-2.hi; }) < (search.loop-lo-measure { args = { items = args.items.now; key = args.key; }; items = args.items.now; key = args.key; lo = loop-lo.lo; hi = loop-lo.hi; })
+    give those in proofs/Invariants.antt, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod invariants ⦃this_target : ThisTarget⦄ where
+      from Rattle.search.crate.given use search-given
+      abbrev pub search {𝓁} : search-given {𝓁, _}
+      search = record { loop-lo = ..; loop-lo-measure = ..; }
+    answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.search.crate.needs use search-overflow_sub-hi-goal
+      pub search-overflow_sub-hi {𝓁} : search-overflow_sub-hi-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      search-overflow_sub-hi known = grind_qf
+
+found 1 error
+INFO: Found 1 target...
+Target //work/search:search failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 2.999s, Critical Path: 2.63s
+INFO: 8 processes: 2 internal, 6 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+shell closed: exit status 1
