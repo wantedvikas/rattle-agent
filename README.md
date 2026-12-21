@@ -1,0 +1,68 @@
+# rattle-agent
+
+Run Anthropic's new verified language [Rattle](https://github.com/anthropics/rattle) from a Mac or Windows laptop, and let an AI coding agent (Claude Code, or any agent that reads skills) write the proofs.
+
+Rattle proves a program correct down to the machine code. But it only runs on x86_64 Linux, and building its compiler takes hours on a big machine. This repo moves all of that into a free GitHub Codespace and gives your agent one command, `rcheck`, to check a crate from your own machine.
+
+## What it looks like
+
+An off-by-one bug (`<=` instead of `<`) in a search loop. No test, no crash: the compiler just refuses to build it.
+
+```
+$ scripts/rcheck demo/sift
+    goal in_bounds-items, line 25 : loop-i.i < (length args.items.now)
+ERROR: Build did NOT complete successfully
+```
+
+The agent reads the goal, sees it is false when `i` equals the length, fixes the loop, and runs it again:
+
+```
+$ scripts/rcheck demo/sift
+INFO: Build completed successfully, 9 total actions
+```
+
+Full logs: [demo/broken.log](demo/broken.log), [demo/fixed.log](demo/fixed.log). Try it yourself: [demo/README.md](demo/README.md).
+
+## Setup (once)
+
+You need the [GitHub CLI](https://cli.github.com) (`gh`).
+
+1. Allow codespaces for the CLI:
+
+       gh auth refresh -h github.com -s codespace
+
+2. Fork or use this repo as a template, then create a 4-core codespace (the free plan gives 120 core-hours a month):
+
+       gh codespace create -R <you>/rattle-agent -m standardLinux32gb --idle-timeout 240m --retention-period 720h
+
+3. Start the build inside it. It runs on its own; ours took 6 h 31 min on 4 cores / 16 GB, plus 16 min to check the library proofs:
+
+       gh codespace ssh -c <name> -- 'cd /workspaces/rattle-agent && nohup bash scripts/setup.sh > ~/setup.log 2>&1 &'
+
+   The codespace stops after 4 idle hours. Check on it now and then (`gh codespace ssh -c <name> -- tail -3 ~/setup.log`), which also keeps it awake. It is done when the log says `RATTLE READY`.
+
+4. On your machine:
+
+       export RATTLE_CODESPACE=<name>
+       scripts/rcheck demo/sift
+
+Stop the codespace when you're done (`gh codespace stop -c <name>`); the build stays in it.
+
+## Use it with an agent
+
+Open this folder in Claude Code. The skill in `.claude/skills/rattle-agent` tells it to read Anthropic's own Rattle and AnTT skills from the codespace, to check every change with `rcheck`, and never to pass a proof by weakening a contract. Then ask, for example:
+
+> Write a Rattle function that returns the largest item of a slice, with a contract, and prove it.
+
+Other agents: point them at `.claude/skills/rattle-agent/SKILL.md`.
+
+## Honest limits
+
+- Rattle is a research preview from Anthropic. It is not security audited and has known holes; don't use it for production. See its [threat model](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md).
+- 4 cores / 16 GB is below what Rattle asks for (12 cores / 32 GB). It worked for us, but a future version might not fit.
+- Writing proofs is real work. Small crates take seconds per check, but a proof can take many rounds.
+- This project is not made by or affiliated with Anthropic.
+
+## License
+
+MIT for this repo. `demo/sift` is adapted from Rattle's skill (Apache-2.0).

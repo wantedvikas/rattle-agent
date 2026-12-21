@@ -1,0 +1,6 @@
+{
+  "name": "rattle-agent",
+  "image": "mcr.microsoft.com/devcontainers/rust:1-bookworm",
+  "features": { "ghcr.io/devcontainers/features/sshd:1": { "version": "latest" } },
+  "hostRequirements": { "cpus": 4, "memory": "16gb" }
+}

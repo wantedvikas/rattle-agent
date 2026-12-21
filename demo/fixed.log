@@ -1,0 +1,8 @@
+Computing main repo mapping: 
+
+INFO: Analyzed target //demo/sift:sift (0 packages loaded, 0 targets configured).
+INFO: Found 1 target...
+Target //demo/sift:sift up-to-date:
+INFO: Elapsed time: 3.350s, Critical Path: 3.00s
+INFO: 8 processes: 1 action cache hit, 1 internal, 7 processwrapper-sandbox.
+INFO: Build completed successfully, 8 total actions

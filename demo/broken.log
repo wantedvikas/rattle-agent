@@ -1,0 +1,49 @@
+Computing main repo mapping: 
+
+INFO: Analyzed target //demo/sift:sift (0 packages loaded, 0 targets configured).
+ERROR: /home/vscode/rattle/rattle/demo/sift/BUILD.bazel:3:15: Checking the theorem of //demo/sift:sift failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //demo/sift:sift) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name sift --output bazel-out/k8-fastbuild/bin/demo/sift/sift.theorem --threads 12 --logic-hashes bazel-out/k8-fastbuild/bin/bazel/logic.hashes --logic ... (remaining 109 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `find` has goals that its tactic doesn't prove
+  --> demo/sift/src/lib.rt:19:1
+   |
+19 | pub fn find(items: &[u32], key: u32) -> Option<usize>
+   | ^
+    given loop-i : find-loop-i → Type κ
+    given loop-i-measure : find-loop-i-measure → ℕ
+      -- find-loop-i is { this-call : ThisCall; args : { items : slice-RefSlice-Value ℕ; key : ℕ; }; items : slice-RefSlice-Value ℕ; key : ℕ; i : ℕ; i-initial : ℕ; target : Target; }
+      -- find-loop-i-measure is { args : { items : List ℕ; key : ℕ; }; items : List ℕ; key : ℕ; i : ℕ; }
+      this-call : ThisCall
+      args : { items : slice-RefSlice-Value ℕ; key : ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { items-length : (2 * (length args.items.now)) < (address_space target); items-items : EachItem ℕ (λ item. item < (2 ^ 32)) args.items.now; key : args.key < (2 ^ 32); }
+      loop-i : { i : ℕ; invariant : find.loop-i { this-call = this-call; args = args; items = args.items; key = args.key; i = loop-i.i; i-initial = 0; target = target; }; }
+      ranges-loop-i : { i : loop-i.i < (address_space target); }
+      len : { result : ℕ; ensures : { value : ⟦result ≡ length self.now⟧ where self = args.items, result = len.result; }; range : len.result < (address_space target); }
+      loop-i-test : { is : loop-i.i ≤ len.result; }
+    goal in_bounds-items, line 25 : loop-i.i < (length args.items.now)
+      element-items : { value : ℕ; is : get_elem? args.items.now loop-i.i ≡ Some element-items.value; }
+      ranges-items : { value : element-items.value < (2 ^ 32); }
+      if-items-key : { is : element-items.value ≡ args.key; }
+      -- no longer known: if-items-key
+      if-items-key : { is : ¬ (element-items.value ≡ args.key); }
+      i : { result : ℕ; is : i.result ≡ loop-i.i + 1; range : i.result < (address_space target); }
+    goal loop-i-smaller, line 24 : (find.loop-i-measure { args = { items = args.items.now; key = args.key; }; items = args.items.now; key = args.key; i = i.result; }) < (find.loop-i-measure { args = { items = args.items.now; key = args.key; }; items = args.items.now; key = args.key; i = loop-i.i; })
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.sift.crate.needs use find-in_bounds-items-goal
+      pub find-in_bounds-items {𝓁} : find-in_bounds-items-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      find-in_bounds-items known = grind_qf
+
+found 1 error
+INFO: Found 1 target...
+Target //demo/sift:sift failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 2.394s, Critical Path: 2.05s
+INFO: 2 processes: 2 internal.
+ERROR: Build did NOT complete successfully
