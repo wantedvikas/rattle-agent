@@ -99,9 +99,9 @@ Other agents: point them at `.claude/skills/rattle-agent/SKILL.md`.
 
 Rattle ships a ray tracer whose math is proved against the rendering equation (the physics of light). Its scenes can only use two shapes, blocks and balls, so this GPU is thousands of them: bead-like fan blades, heatsink fins, gold contacts and lit rings.
 
-<p align="center"><img src="docs/gpu.jpg" width="720" alt="A three-fan graphics card rendered by Rattle's verified ray tracer"></p>
+<p align="center"><img src="docs/gpu-spin.gif" width="720" alt="The graphics card with its fans spinning, every frame rendered by Rattle's verified ray tracer"></p>
 
-1920x1080 in 24 seconds on the 4-core codespace (the ray tracer itself builds in about 10 minutes, once). Fun detail: Rattle first refused the scene, because one color channel was 255 and the proved renderer only accepts up to 254.
+The spin is 45 frames, each one rendered by the proved ray tracer at 1920x1080 (about 24 seconds a frame, 18 minutes in all, on the 4-core codespace). The fans have 9 blades, so turning them by 40 degrees loops forever. A still frame took 24 seconds (the ray tracer itself builds in about 10 minutes, once). Fun detail: Rattle first refused the scene, because one color channel was 255 and the proved renderer only accepts up to 254.
 
 To render it yourself, inside the codespace (or your Linux machine):
 
@@ -111,6 +111,9 @@ To render it yourself, inside the codespace (or your Linux machine):
     cd ~/rattle/rattle
     ~/bin/bazel build //examples/ray_tracer/demo
     ./bazel-bin/examples/ray_tracer/demo/demo fast gpu 1920 1080 > gpu.ppm
+    # spinning: GPU_SPIN=0 .. 1 turns the fans by one blade gap
+    for i in $(seq 0 44); do GPU_SPIN=$(awk "BEGIN{print $i/45}") ./bazel-bin/examples/ray_tracer/demo/demo fast gpu 1920 1080 > f$(printf %02d $i).ppm; done
+    ffmpeg -stream_loop 5 -framerate 30 -i f%02d.ppm -pix_fmt yuv420p spin.mp4
 
 `gpu.ppm` opens in most image viewers, or convert it with `ffmpeg -i gpu.ppm gpu.png`. The scene code is [scenes/gpu.rs](scenes/gpu.rs).
 

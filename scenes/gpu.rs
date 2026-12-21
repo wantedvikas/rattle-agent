@@ -40,8 +40,10 @@ fn fan(t: &mut Vec<Thing>, cx: f64, cy: f64, face: f64, ring: Material) {
         r += 3.0;
     }
     let blade = paint(28, 30, 34).gloss(70);
+    // GPU_SPIN from 0 to 1 turns the blades by one blade gap (40 degrees), so frames loop.
+    let spin: f64 = std::env::var("GPU_SPIN").ok().and_then(|s| s.parse().ok()).unwrap_or(0.0);
     for b in 0..9 {
-        let start = TAU * b as f64 / 9.0;
+        let start = TAU * (b as f64 + spin) / 9.0;
         let mut s = 12.0;
         while s < 41.0 {
             let a = start + (s - 12.0) * 0.022;
