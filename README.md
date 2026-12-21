@@ -1,4 +1,17 @@
-# rattle-agent
+<p align="center"><img src="docs/logo.svg" width="96" alt="rattle-agent logo"></p>
+
+<h1 align="center">rattle-agent</h1>
+
+<p align="center">
+  <a href="https://wantedvikas.github.io/rattle-agent/"><img src="https://img.shields.io/badge/live%20demo-open-3DDC97?style=flat-square" alt="Live demo"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT license"></a>
+  <a href="https://github.com/anthropics/rattle"><img src="https://img.shields.io/badge/Rattle-research%20preview-orange?style=flat-square" alt="Rattle research preview"></a>
+  <img src="https://img.shields.io/badge/runs%20in-GitHub%20Codespaces-24292f?style=flat-square&logo=github" alt="Runs in GitHub Codespaces">
+  <img src="https://img.shields.io/badge/Claude%20Code-skill-D97757?style=flat-square" alt="Claude Code skill">
+  <img src="https://img.shields.io/badge/Mac%20%7C%20Windows%20%7C%20Linux-client-555?style=flat-square" alt="Mac, Windows, Linux">
+</p>
+
+<p align="center"><b><a href="https://wantedvikas.github.io/rattle-agent/">Try the live demo</a></b>: flip one character and watch the compiler refuse the bug.</p>
 
 Run Anthropic's new verified language [Rattle](https://github.com/anthropics/rattle) from a Mac or Windows laptop, and let an AI coding agent (Claude Code, or any agent that reads skills) write the proofs.
 

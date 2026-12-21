@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rattle-agent: a compiler that refuses buggy code</title>
+<meta name="description" content="A beginner-friendly live demo of Rattle, Anthropic's verified language: one character bug, caught by a proof before the program ever runs.">
+<link rel="icon" href="logo.svg">
+<style>
+  :root { --bg:#0B0D12; --panel:#12151C; --line:#252B36; --ink:#E8ECF2; --muted:#8B93A3; --ok:#3DDC97; --bad:#FF5D6C; --acc:#FFB347; }
+  * { box-sizing:border-box; margin:0; }
+  body { background:var(--bg); color:var(--ink); font:16px/1.6 -apple-system, "Segoe UI", Inter, system-ui, sans-serif; }
+  .wrap { max-width:960px; margin:0 auto; padding:0 22px; }
+  header { padding:56px 0 30px; display:flex; gap:20px; align-items:center; }
+  header img { width:64px; height:64px; }
+  h1 { font-size:clamp(28px, 5vw, 46px); line-height:1.1; letter-spacing:-.02em; }
+  h1 em { font-style:normal; color:var(--ok); }
+  .sub { color:var(--muted); margin-top:8px; max-width:640px; }
+  h2 { font-size:24px; margin:56px 0 12px; letter-spacing:-.01em; }
+  h2 small { display:block; font-size:13px; color:var(--acc); letter-spacing:.08em; text-transform:uppercase; margin-bottom:4px; }
+  p { color:#C9D0DC; max-width:720px; margin:8px 0; }
+  code, pre { font-family:"SF Mono", Menlo, Consolas, monospace; }
+  p code { background:#1A1F29; padding:1px 6px; border-radius:6px; font-size:.92em; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:20px; margin-top:16px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:760px) { .grid { grid-template-columns:1fr; } header { flex-direction:column; align-items:flex-start; } }
+  .toggle { display:inline-flex; background:#1A1F29; border-radius:12px; padding:4px; gap:4px; }
+  .toggle button { border:0; background:transparent; color:var(--muted); font:600 15px "SF Mono", Menlo, monospace; padding:8px 16px; border-radius:9px; cursor:pointer; }
+  .toggle button.on { background:var(--ink); color:#000; }
+  .run { border:0; background:var(--ok); color:#04130C; font-weight:800; font-size:15px; padding:11px 20px; border-radius:12px; cursor:pointer; margin-left:10px; }
+  .run:disabled { opacity:.5; cursor:default; }
+  pre.code { font-size:14px; line-height:1.65; overflow-x:auto; padding:6px 0; }
+  .ln { display:block; padding:0 10px; border-radius:6px; }
+  .ln i { color:#4B5363; font-style:normal; display:inline-block; width:2.2em; user-select:none; }
+  .ln.hot { background:rgba(255,179,71,.12); }
+  .k { color:#C792EA; } .f { color:#82AAFF; } .c { color:#5E6880; } .op { color:var(--acc); font-weight:800; }
+  /* array visual */
+  .arr { display:flex; gap:8px; margin:18px 0 8px; flex-wrap:wrap; }
+  .cell { width:64px; text-align:center; }
+  .box { height:56px; border:2px solid var(--line); border-radius:12px; display:grid; place-items:center; font:700 20px "SF Mono", Menlo, monospace; background:#161A22; transition:.2s; }
+  .idx { font-size:12px; color:var(--muted); margin-top:4px; }
+  .cell.ghost .box { border-style:dashed; color:#3A4150; background:transparent; }
+  .cell.at .box { border-color:var(--acc); box-shadow:0 0 0 4px rgba(255,179,71,.15); }
+  .cell.at.ghost .box { border-color:var(--bad); color:var(--bad); box-shadow:0 0 0 4px rgba(255,93,108,.18); }
+  .step { font-family:"SF Mono", Menlo, monospace; font-size:14px; color:var(--muted); min-height:1.6em; }
+  .step b { color:var(--ink); }
+  .step .bad { color:var(--bad); }
+  /* terminal */
+  .term { background:#07090D; border:1px solid var(--line); border-radius:14px; overflow:hidden; margin-top:16px; }
+  .term .bar { display:flex; gap:6px; padding:10px 12px; border-bottom:1px solid var(--line); align-items:center; }
+  .term .bar span { width:11px; height:11px; border-radius:50%; background:#2B3240; }
+  .term .bar em { margin-left:8px; font-style:normal; font-size:12px; color:var(--muted); }
+  .term pre { padding:14px 16px; font-size:13px; line-height:1.6; min-height:150px; max-height:360px; overflow:auto; white-space:pre-wrap; word-break:break-word; color:#B7C0CF; }
+  .term .e { color:var(--bad); } .term .g { color:var(--acc); } .term .s { color:var(--ok); } .term .p { color:var(--ink); }
+  .verdict { display:none; margin-top:14px; padding:14px 16px; border-radius:12px; font-weight:700; }
+  .verdict.bad { display:block; background:rgba(255,93,108,.1); border:1px solid rgba(255,93,108,.4); }
+  .verdict.ok { display:block; background:rgba(61,220,151,.1); border:1px solid rgba(61,220,151,.4); }
+  .verdict span { display:block; font-weight:400; color:#C9D0DC; margin-top:4px; }
+  .note { font-size:13px; color:var(--muted); margin-top:10px; }
+  .cmp h3 { font-size:16px; margin-bottom:6px; }
+  .cmp ul { padding-left:18px; color:#C9D0DC; }
+  ol.steps { padding-left:20px; color:#C9D0DC; } ol.steps li { margin:6px 0; }
+  ol.steps pre { background:#07090D; border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin:6px 0; font-size:13px; overflow-x:auto; }
+  a { color:#7CC4FF; }
+  footer { margin:70px 0 40px; color:var(--muted); font-size:14px; border-top:1px solid var(--line); padding-top:20px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <img src="logo.svg" alt="rattle-agent logo">
+  <div>
+    <h1>A compiler that <em>refuses</em> buggy code.</h1>
+    <p class="sub">A live, beginner-friendly look at <a href="https://github.com/anthropics/rattle">Rattle</a>, Anthropic's new verified language. One wrong character, caught by a proof before the program ever runs.</p>
+  </div>
+</header>
+
+<h2><small>Step 1</small>A tiny function with a tiny bug</h2>
+<p>This function looks through a list and returns the position of <code>key</code>. Rattle looks like Rust. The <code>ensures</code> line is a <b>contract</b>: a promise about what the function returns (shown here in plain words; the real one is in <a href="https://github.com/wantedvikas/rattle-agent/blob/main/demo/sift/src/lib.rt">lib.rt</a>).</p>
+<p>Pick <code>&lt;</code> (correct) or <code>&lt;=</code> (the classic "off-by-one" bug), then press <b>Check</b>.</p>
+
+<div class="card">
+  <div>
+    <div class="toggle" role="group" aria-label="Loop condition">
+      <button id="tLt" class="on">i &lt; len</button>
+      <button id="tLe">i &lt;= len</button>
+    </div>
+    <button class="run" id="run">Check with Rattle</button>
+  </div>
+  <pre class="code" id="code"></pre>
+</div>
+
+<h2><small>Step 2</small>What the loop actually does</h2>
+<p>Watch <code>i</code> walk the list <code>[3, 7, 9, 4]</code> looking for a key that isn't there (<code>5</code>). The list has 4 items, so the last real position is 3.</p>
+<div class="card">
+  <div class="arr" id="arr"></div>
+  <div class="step" id="step">Press "Check with Rattle" or "Walk the loop".</div>
+  <button class="run" id="walk" style="margin:12px 0 0">Walk the loop</button>
+</div>
+
+<h2><small>Step 3</small>What Rattle says</h2>
+<p>This is the real output of <code>scripts/rcheck demo/sift</code>, recorded on 21 Dec 2026 in a GitHub Codespace. Long lines are shortened.</p>
+<div class="term">
+  <div class="bar"><span></span><span></span><span></span><em>rcheck demo/sift</em></div>
+  <pre id="out"><span class="p">$ scripts/rcheck demo/sift</span></pre>
+</div>
+<div class="verdict" id="verdict"></div>
+
+<h2><small>Why it matters</small>Tests vs. a proof</h2>
+<div class="grid cmp">
+  <div class="card">
+    <h3>A normal language (with tests)</h3>
+    <ul>
+      <li>The <code>&lt;=</code> version compiles fine.</li>
+      <li>It only breaks when the key is <b>missing</b>, and then it reads memory past the list.</li>
+      <li>You find out only if a test happens to try that case, or when it crashes for a user.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>Rattle (with a proof)</h3>
+    <ul>
+      <li>Every <code>items[i]</code> needs a reason why <code>i</code> is inside the list.</li>
+      <li>With <code>&lt;=</code> there is no such reason, so the build fails and points at line 25.</li>
+      <li>No test had to guess the bad input. The proof covers <b>every</b> input.</li>
+    </ul>
+  </div>
+</div>
+
+<h2><small>Where the agent comes in</small>You don't write the proofs alone</h2>
+<p>Proofs are the hard part. This repo gives an AI coding agent (like Claude Code) a skill and one command, <code>rcheck</code>. The agent edits the code, runs <code>rcheck</code>, reads each open goal, and decides: is the claim false (a real bug: fix the code) or true but unproved (write the proof). It is told never to "pass" by weakening the contract.</p>
+<p>Rattle only runs on x86_64 Linux and its compiler takes hours to build, so it all lives in a free GitHub Codespace. Your laptop (Mac or Windows) just sends files to it.</p>
+
+<h2><small>Try it</small>Setup in 4 steps</h2>
+<ol class="steps">
+  <li>Install the <a href="https://cli.github.com">GitHub CLI</a> and allow codespaces:<pre>gh auth refresh -h github.com -s codespace</pre></li>
+  <li>Use the repo as a template and create a 4-core codespace (free plan: 120 core-hours a month).</li>
+  <li>Run <code>scripts/setup.sh</code> inside it. It builds Rattle once: about 6.5 hours on 4 cores.</li>
+  <li>On your machine: <pre>export RATTLE_CODESPACE=&lt;name&gt;
+scripts/rcheck demo/sift</pre></li>
+</ol>
+<p>Full instructions: <a href="https://github.com/wantedvikas/rattle-agent#readme">README</a>.</p>
+
+<h2><small>Honest limits</small>Read this first</h2>
+<ul style="padding-left:20px;color:#C9D0DC">
+  <li>Rattle is a research preview. It is not security audited and has known holes. Don't use it in production.</li>
+  <li>The first build is slow (hours). After that, a small crate checks in seconds.</li>
+  <li>Real proofs can take many rounds, even with an agent.</li>
+  <li>This project is not made by or affiliated with Anthropic.</li>
+</ul>
+
+<footer>
+  <a href="https://github.com/wantedvikas/rattle-agent">github.com/wantedvikas/rattle-agent</a> · MIT · by Vikas Ghodke. Rattle is by Anthropic (Apache-2.0); the demo crate is adapted from its skill.
+</footer>
+</div>
+
+<script>
+const LINES = [
+  ['c', '// returns the position of key, or None'],
+  ['', '<span class="k">pub fn</span> <span class="f">find</span>(items: &amp;[u32], key: u32) -&gt; Option&lt;usize&gt;'],
+  ['', '    <span class="k">ensures</span> miss { result ≡ None → key is in no position }'],
+  ['', '{'],
+  ['', '    <span class="k">let mut</span> i = 0;'],
+  ['hot', '    <span class="k">while</span> i <span class="op">OP</span> items.len() {'],
+  ['', '        <span class="k">if</span> items[i] == key { <span class="k">return</span> Some(i); }'],
+  ['', '        i += 1;'],
+  ['', '    }'],
+  ['', '    None'],
+  ['', '}'],
+];
+const NUMS = [18, 19, 21, 22, 23, 24, 25, 28, 29, 30, 31];
+let bug = false, busy = false;
+const $ = (id) => document.getElementById(id);
+function drawCode() {
+  $('code').innerHTML = LINES.map(([cls, t], k) =>
+    `<span class="ln ${cls}"><i>${NUMS[k]}</i>${t.replace('OP', bug ? '&lt;=' : '&lt;')}</span>`).join('');
+}
+const LIST = [3, 7, 9, 4];
+function drawArr(at) {
+  $('arr').innerHTML = [...LIST, '?'].map((v, k) =>
+    `<div class="cell ${k === LIST.length ? 'ghost' : ''} ${k === at ? 'at' : ''}"><div class="box">${v}</div><div class="idx">${k === LIST.length ? 'outside' : 'items[' + k + ']'}</div></div>`).join('');
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function walk() {
+  const last = bug ? LIST.length : LIST.length - 1;
+  for (let i = 0; i <= last; i++) {
+    drawArr(i);
+    $('step').innerHTML = i < LIST.length
+      ? `i = <b>${i}</b>: is ${i} ${bug ? '&lt;=' : '&lt;'} 4? yes. items[${i}] = ${LIST[i]}, not 5. Next.`
+      : `i = <b>4</b>: is 4 &lt;= 4? <b>yes</b>. items[4] = <span class="bad">nothing there. Reads outside the list!</span>`;
+    await sleep(900);
+  }
+  if (!bug) $('step').innerHTML = 'i = <b>4</b>: is 4 &lt; 4? <b>no</b>. Loop stops, returns None. Never left the list.';
+}
+const BROKEN = [
+  ['e', 'error: `find` has goals that its tactic doesn\'t prove'],
+  ['', '  --> demo/sift/src/lib.rt:19:1'],
+  ['', '   |'],
+  ['', '19 | pub fn find(items: &[u32], key: u32) -> Option<usize>'],
+  ['', '      loop-i-test : { is : loop-i.i ≤ len.result; }'],
+  ['g', '    goal in_bounds-items, line 25 : loop-i.i < (length args.items.now)'],
+  ['g', '    goal loop-i-smaller, line 24 : (find.loop-i-measure { … i = i.result; }) < (… i = loop-i.i; })'],
+  ['', '    if a goal is false, fix the code, its contract or an invariant'],
+  ['', '    otherwise answer each goal in proofs/, like this: …'],
+  ['', ''],
+  ['', 'found 1 error'],
+  ['', 'Target //demo/sift:sift failed to build'],
+  ['e', 'ERROR: Build did NOT complete successfully'],
+];
+const FIXED = [
+  ['', 'INFO: Analyzed target //demo/sift:sift (0 packages loaded, 0 targets configured).'],
+  ['', 'INFO: Found 1 target...'],
+  ['', 'Target //demo/sift:sift up-to-date:'],
+  ['', 'INFO: Elapsed time: 3.350s, Critical Path: 3.00s'],
+  ['s', 'INFO: Build completed successfully, 8 total actions'],
+];
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+async function run() {
+  if (busy) return; busy = true; $('run').disabled = true; $('verdict').className = 'verdict';
+  const out = $('out');
+  out.innerHTML = '<span class="p">$ scripts/rcheck demo/sift</span>\n<span>checking every proof…</span>\n';
+  walk();
+  await sleep(1400);
+  for (const [c, t] of bug ? BROKEN : FIXED) { out.innerHTML += `<span class="${c}">${esc(t)}</span>\n`; out.scrollTop = 1e6; await sleep(140); }
+  const v = $('verdict');
+  if (bug) { v.className = 'verdict bad'; v.innerHTML = 'Refused. Line 25 can\'t be proved safe.<span>The goal says "i must be less than the length". With &lt;= the loop runs once more with i equal to the length, so items[i] reads outside the list. Rattle won\'t build it.</span>'; }
+  else { v.className = 'verdict ok'; v.innerHTML = 'Proved. Every items[i] stays inside the list, for every possible input.<span>Not "the tests passed": the compiler checked a proof that covers all lists and all keys.</span>'; }
+  busy = false; $('run').disabled = false;
+}
+$('tLt').onclick = () => { bug = false; $('tLt').classList.add('on'); $('tLe').classList.remove('on'); drawCode(); drawArr(-1); };
+$('tLe').onclick = () => { bug = true; $('tLe').classList.add('on'); $('tLt').classList.remove('on'); drawCode(); drawArr(-1); };
+$('run').onclick = run;
+$('walk').onclick = () => { if (!busy) walk(); };
+drawCode(); drawArr(-1);
+</script>
+</body>
+</html>
