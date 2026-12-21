@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claude vs Proof: 10 functions, 15 bugs caught by Rattle</title>
+<style>
+:root{--bg:#0d0f14;--card:#151922;--line:#252b38;--ink:#e8ebf2;--dim:#8a93a6;--red:#ff5d6c;--green:#3ddc97;--amber:#ffc35c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:30px;margin:0 0 6px;letter-spacing:-.5px}h1 span{color:var(--red)}h1 b{color:var(--green)}
+.sub{color:var(--dim);margin:0 0 22px}
+.score{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px}
+.score div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.score b{display:block;font-size:30px;font-variant-numeric:tabular-nums}.score small{color:var(--dim)}
+#bugs{color:var(--red)}#proved{color:var(--green)}
+.grid{display:grid;grid-template-columns:230px 1fr;gap:14px}
+ul{list-style:none;margin:0;padding:0}li{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;cursor:pointer;background:var(--card);font-family:ui-monospace,Menlo,monospace;font-size:13px}
+li.on{border-color:var(--ink)}li i{font-style:normal;font-size:12px;color:var(--dim)}li.ok i{color:var(--green)}li.bad i{color:var(--red)}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;min-height:430px}
+.task{color:var(--dim);margin:0 0 10px}.task b{color:var(--ink)}
+pre{margin:0 0 10px;padding:12px;border-radius:8px;background:#0a0c10;border:1px solid var(--line);font:13px/1.55 ui-monospace,Menlo,monospace;white-space:pre-wrap;transition:border-color .3s}
+pre.bad{border-color:var(--red)}pre.ok{border-color:var(--green)}
+.tag{display:inline-block;font:600 11px ui-monospace,monospace;padding:2px 8px;border-radius:99px;margin-bottom:6px}
+.tag.d{background:#2a1c20;color:var(--red)}.tag.f{background:#14281f;color:var(--green)}
+.goal{font:12.5px ui-monospace,Menlo,monospace;color:var(--red);margin:4px 0 2px}
+.why{color:var(--amber);margin:0 0 8px;font-size:14px}
+.pass{color:var(--green);font-weight:600}
+.in{animation:in .35s ease-out both}@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.bar{display:flex;gap:8px;margin:12px 0 0}button{background:#222838;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+.note{color:var(--dim);font-size:13px;margin-top:22px}.note a{color:var(--ink)}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.score{grid-template-columns:repeat(2,1fr)}ul{display:flex;flex-wrap:wrap;gap:6px}li{margin:0}}
+</style></head><body><main>
+<h1>Claude <span>vs</span> <b>Proof</b></h1>
+<p class="sub">Claude wrote 10 everyday functions the quick way. Anthropic's Rattle compiler refused to build each one until the code was proved safe. Every red line below is real compiler output.</p>
+<div class="score"><div><b id="tasks">0</b><small>functions</small></div><div><b id="bugs">0</b><small>bugs caught</small></div><div><b id="runs">0</b><small>compiler runs</small></div><div><b id="proved">0/10</b><small>proved</small></div></div>
+<div class="grid"><ul id="list"></ul><div class="stage" id="stage"></div></div>
+<div class="bar"><button id="play">Play all</button><button id="pause">Pause</button></div>
+<p class="note">Bugs counted = distinct problems the compiler flagged in a draft (overflow, divide by zero, out of bounds, endless loop). Not counted: 1 syntax slip by Claude (midpoint, attempt 1) and proof steps that only needed a loop invariant. Raw logs: <a href="https://github.com/wantedvikas/rattle-agent/tree/main/duel">duel/</a>. Rattle is a research preview; this project is not affiliated with Anthropic.</p>
+</main>
+<script>
+const T=[
+{n:"transfer",t:"Move money between two accounts.",runs:2,bugs:2,
+d:`pub fn transfer(from: u32, to: u32, amount: u32) -> (u32, u32)
+    ensures { result.0 + result.1 ≡ from + to }
+{
+    (from - amount, to + amount)
+}`,g:[["goal overflow_sub-result, line 7 : args.amount ≤ args.from","Sending more than the balance goes below zero."],["goal overflow_add-result, line 7 : (args.to + args.amount) < (2 ^ 32)","The receiver's balance can overflow."]],
+f:`pub fn transfer(from: u32, to: u32, amount: u32) -> Option<(u32, u32)>
+    ensures { (p : _) → result ≡ Some p → p.0 + p.1 ≡ from + to }
+{
+    if amount > from || to > u32::MAX - amount {
+        return None;
+    }
+    Some((from - amount, to + amount))
+}`},
+{n:"average",t:"Average of a list of numbers.",runs:3,bugs:3,
+d:`pub fn average(items: &[u32]) -> u32 {
+    let mut sum = 0;
+    for &x in items {
+        sum += x;
+    }
+    sum / items.len() as u32
+}`,g:[["goal overflow_add-sum, line 7 : (loop-x.sum + in-Some.field-0.now) < (2 ^ 32)","The running sum can overflow."],["goal nonzero_div-result, line 9 : 0 < len.result","An empty list divides by zero."],["goal cast-result, line 9 : len.result < (2 ^ 32)","A huge list's length doesn't fit in u32 (still caught after the first fix)."]],
+f:`pub fn average(items: &[u32]) -> Option<u32> {
+    if items.len() == 0 || items.len() > u32::MAX as usize {
+        return None;
+    }
+    let mut sum: u32 = 0;
+    for &x in items {
+        if sum > u32::MAX - x {
+            return None;
+        }
+        sum += x;
+    }
+    Some(sum / items.len() as u32)
+}`},
+{n:"biggest",t:"Largest number in a list.",runs:4,bugs:1,
+d:`pub fn biggest(items: &[u32]) -> u32
+    ensures { (i : ℕ) → (v : ℕ) → item_at items.now i ≡ Some v → v ≤ result }
+{
+    let mut best = items[0];
+    for &x in items {
+        if x > best { best = x; }
+    }
+    best
+}`,g:[["goal in_bounds-items, line 9 : 0 < (length args.items.now)","items[0] crashes on an empty list."]],
+f:`pub fn biggest(items: &[u32]) -> Option<u32>
+    ensures { (b : ℕ) → result ≡ Some b → (i : ℕ) → (v : ℕ) → item_at items.now i ≡ Some v → v ≤ b }
+{
+    if items.len() == 0 { return None; }
+    let mut best = items[0];
+    let mut i = 0;
+    while i < items.len() {
+        if items[i] > best { best = items[i]; }
+        i += 1;
+    }
+    Some(best)
+}
+// + a loop invariant and a one-line proof (2 extra runs)`},
+{n:"percent",t:"What percent is part of total.",runs:2,bugs:2,
+d:`pub fn percent(part: u32, total: u32) -> u32 {
+    part * 100 / total
+}`,g:[["goal overflow_mul-result, line 5 : (args.part * 100) < (2 ^ 32)","part * 100 overflows for big numbers."],["goal nonzero_div-result, line 5 : 0 < args.total","total = 0 divides by zero."]],
+f:`pub fn percent(part: u32, total: u32) -> Option<u32> {
+    if total == 0 || part > u32::MAX / 100 {
+        return None;
+    }
+    Some(part * 100 / total)
+}`},
+{n:"discount",t:"Price after a percent discount.",runs:2,bugs:2,
+d:`pub fn discount(price: u32, off: u32) -> u32
+    ensures { result ≤ price }
+{
+    price - price * off / 100
+}`,g:[["goal overflow_mul-result, line 7 : (args.price * args.off) < (2 ^ 32)","price * off overflows."],["goal overflow_sub-result, line 7 : ((args.price * args.off) / 100) ≤ args.price","A discount over 100% makes the price negative."]],
+f:`pub fn discount(price: u32, off: u32) -> Option<u32>
+    ensures { (r : ℕ) → result ≡ Some r → r ≤ price }
+{
+    if off > 100 || price > u32::MAX / 100 {
+        return None;
+    }
+    Some(price - price * off / 100)
+}`},
+{n:"midpoint",t:"Middle of two numbers (binary search).",runs:3,bugs:1,
+d:`pub fn midpoint(lo: u32, hi: u32) -> u32
+    ensures low { lo ≤ hi → lo ≤ result }
+    ensures high { lo ≤ hi → result ≤ hi }
+{
+    (lo + hi) / 2
+}`,g:[["goal overflow_add-result, line 8 : (args.lo + args.hi) < (2 ^ 32)","lo + hi overflows: the same bug found in Java's binary search in 2006."]],
+f:`pub fn midpoint(lo: u32, hi: u32) -> u32
+    ensures low { lo ≤ hi → lo ≤ result }
+    ensures high { lo ≤ hi → result ≤ hi }
+{
+    if lo <= hi {
+        lo + (hi - lo) / 2
+    } else {
+        hi + (lo - hi) / 2
+    }
+}`},
+{n:"last",t:"Last item of a list.",runs:2,bugs:1,
+d:`pub fn last(items: &[u32]) -> u32 {
+    items[items.len() - 1]
+}`,g:[["goal overflow_sub-len, line 5 : 1 ≤ len.result","An empty list makes len - 1 go below zero."]],
+f:`pub fn last(items: &[u32]) -> Option<u32> {
+    if items.len() == 0 {
+        return None;
+    }
+    Some(items[items.len() - 1])
+}`},
+{n:"countdown",t:"Count down from n to zero.",runs:2,bugs:1,
+d:`pub fn countdown(n: u32) -> u32 {
+    let mut steps = 0;
+    let mut i = n;
+    while i >= 0 {
+        steps += 1;
+        i -= 1;
+    }
+    steps
+}`,g:[["goal overflow_sub-i, line 9 : 1 ≤ loop-i.i","i >= 0 is always true for u32: the loop never ends and i goes below zero."]],
+f:`pub fn countdown(n: u32) -> u32
+    ensures { result ≡ n }
+{
+    let mut steps = 0;
+    let mut i = n;
+    while i > 0 {
+        steps += 1;
+        i -= 1;
+    }
+    steps
+}
+// + loop invariant: steps + i ≡ n`},
+{n:"to_seconds",t:"Hours and minutes to seconds.",runs:2,bugs:1,
+d:`pub fn to_seconds(hours: u32, minutes: u32) -> u32 {
+    hours * 3600 + minutes * 60
+}`,g:[["goal overflow_mul-result, line 5 : (args.hours * 3600) < (2 ^ 32)","Large inputs overflow."]],
+f:`pub fn to_seconds(hours: u32, minutes: u32) -> Option<u32> {
+    if hours > 24 || minutes > 59 {
+        return None;
+    }
+    Some(hours * 3600 + minutes * 60)
+}`},
+{n:"share",t:"Split a bill between people.",runs:2,bugs:1,
+d:`pub fn share(bill: u32, people: u32) -> u32
+    ensures { result * people ≤ bill }
+{
+    bill / people
+}`,g:[["goal nonzero_div-result, line 7 : 0 < args.people","Zero people divides by zero."]],
+f:`pub fn share(bill: u32, people: u32) -> Option<u32>
+    ensures { (r : ℕ) → result ≡ Some r → r * people ≤ bill }
+{
+    if people == 0 {
+        return None;
+    }
+    Some(bill / people)
+}`}];
+const $=id=>document.getElementById(id),esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const list=$("list"),stage=$("stage");let score={tasks:0,bugs:0,runs:0,proved:0},token=0,playing=false,cur=-1;
+T.forEach((x,i)=>{const li=document.createElement("li");li.innerHTML=`${x.n}<i>·</i>`;li.onclick=()=>{playing=false;show(i)};list.appendChild(li);x.li=li});
+const wait=(ms,k)=>new Promise((r,j)=>setTimeout(()=>k===token?r():j(),ms));
+function paint(){$("tasks").textContent=score.tasks;$("bugs").textContent=score.bugs;$("runs").textContent=score.runs;$("proved").textContent=score.proved+"/10"}
+function add(html){const d=document.createElement("div");d.className="in";d.innerHTML=html;stage.appendChild(d);return d}
+async function show(i){const k=++token,x=T[i];cur=i;T.forEach(y=>y.li.classList.toggle("on",y===x));stage.innerHTML=`<p class="task">Task: <b>${x.t}</b></p>`;
+ try{const code=add(`<span class="tag d">Claude's first draft</span><pre>${esc(x.d)}</pre>`);await wait(1300,k);
+  code.querySelector("pre").className="bad";
+  for(const [g,w] of x.g){add(`<div class="goal">✗ ${esc(g)}</div><p class="why">${w}</p>`);await wait(1300,k)}
+  add(`<span class="tag f">Fixed after ${x.runs} compiler runs</span><pre class="ok">${esc(x.f)}</pre><p class="pass">✓ INFO: Build completed successfully. Proved.</p>`);
+  if(!x.done){x.done=1;score.tasks++;score.bugs+=x.bugs;score.runs+=x.runs;score.proved++;paint()}
+  x.li.className="ok on";x.li.querySelector("i").textContent=x.bugs+" caught";await wait(2200,k);
+  if(playing&&i<T.length-1)show(i+1);else playing=false;
+ }catch(e){}}
+$("play").onclick=()=>{playing=true;show(cur<0||cur>=T.length-1?0:cur+1)};$("pause").onclick=()=>{playing=false;token++};
+paint();if(!location.hash.includes("still")){playing=true;show(0)}
+</script></body></html>

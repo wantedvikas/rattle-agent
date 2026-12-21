@@ -1,0 +1,21 @@
+#![targets("x86_64-linux")]
+
+ghost { from native.List use get_elem? as item_at };
+
+#[total]
+pub fn biggest(items: &[u32]) -> Option<u32>
+    ensures { (b : ℕ) → result ≡ Some b → (i : ℕ) → (v : ℕ) → item_at items.now i ≡ Some v → v ≤ b }
+{
+    if items.len() == 0 {
+        return None;
+    }
+    let mut best = items[0];
+    let mut i = 0;
+    while i < items.len() {
+        if items[i] > best {
+            best = items[i];
+        }
+        i += 1;
+    }
+    Some(best)
+}

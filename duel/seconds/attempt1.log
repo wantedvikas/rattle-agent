@@ -1,0 +1,43 @@
+Computing main repo mapping: 
+
+INFO: Analyzed target //work/seconds:seconds (1 packages loaded, 6 targets configured).
+ERROR: /home/vscode/rattle/rattle/work/seconds/BUILD.bazel:3:15: Checking the theorem of //work/seconds:seconds failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //work/seconds:seconds) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name seconds --output bazel-out/k8-fastbuild/bin/work/seconds/seconds.theorem --threads 12 --logic-hashes bazel-out/k8-fastbuild/bin/bazel/logic.hashes ... (remaining 108 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `to_seconds` has goals that its tactic doesn't prove
+ --> work/seconds/src/lib.rt:4:1
+  |
+4 | pub fn to_seconds(hours: u32, minutes: u32) -> u32 {
+  | ^
+      this-call : ThisCall
+      args : { hours : ℕ; minutes : ℕ; }
+      ranges : { hours : args.hours < (2 ^ 32); minutes : args.minutes < (2 ^ 32); }
+    goal overflow_mul-result, line 5 : (args.hours * 3600) < (2 ^ 32)
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ (Prim.Native.Nat.◌*◌ known.args.hours 3600) (Prim.Native.Nat.◌^◌ 2 32)`, at `known.args.hours` = `1193047`
+      -- `known.args.minutes` = `0`
+    goal overflow_mul-result-2, line 5 : (args.minutes * 60) < (2 ^ 32)
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ (Prim.Native.Nat.◌*◌ known.args.minutes 60) (Prim.Native.Nat.◌^◌ 2 32)`, at `known.args.minutes`
+      -- = `71582789`, `known.args.hours` = `0`
+    goal overflow_add-result, line 5 : ((args.hours * 3600) + (args.minutes * 60)) < (2 ^ 32)
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ (Prim.Native.Nat.◌+◌ (Prim.Native.Nat.◌*◌ known.args.hours 3600) (Prim.Native.Nat.◌*◌ known.args.minutes 60)) (Prim.Native.Nat.◌^◌ 2 32)`
+      -- at `known.args.minutes` = `71582789`, `known.args.hours` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.seconds.crate.needs use to_seconds-overflow_mul-result-goal
+      pub to_seconds-overflow_mul-result {𝓁} : to_seconds-overflow_mul-result-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      to_seconds-overflow_mul-result known = grind_qf
+
+found 1 error
+INFO: Found 1 target...
+Target //work/seconds:seconds failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 2.693s, Critical Path: 2.37s
+INFO: 8 processes: 2 internal, 6 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+shell closed: exit status 1

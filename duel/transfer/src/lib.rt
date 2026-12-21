@@ -1,0 +1,11 @@
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn transfer(from: u32, to: u32, amount: u32) -> Option<(u32, u32)>
+    ensures { (p : _) → result ≡ Some p → p.0 + p.1 ≡ from + to }
+{
+    if amount > from || to > u32::MAX - amount {
+        return None;
+    }
+    Some((from - amount, to + amount))
+}

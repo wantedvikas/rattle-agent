@@ -1,0 +1,20 @@
+Computing main repo mapping: 
+
+INFO: Analyzed target //work/midpoint:midpoint (1 packages loaded, 6 targets configured).
+ERROR: /home/vscode/rattle/rattle/work/midpoint/BUILD.bazel:3:15: Checking the contracts of //work/midpoint:midpoint failed: (Exit 1): rattle failed: error executing RattleContracts command (from _library rule target //work/midpoint:midpoint) bazel-out/k8-fastbuild/bin/rattle contracts --crate-name midpoint --library-crates core,os,access,global,alloc,heap,std --output bazel-out/k8-fastbuild/bin/work/midpoint/midpoint.contracts --threads 12 ... (remaining 108 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `∧` is not in scope; `∧` joins cofibrations: the conjunction of two propositions is their pair type, `A × B`
+ --> work/midpoint/src/lib.rt:5:37
+  |
+5 |     ensures { lo ≤ hi → lo ≤ result ∧ result ≤ hi }
+  |                                     ^
+
+found 1 error
+INFO: Found 1 target...
+Target //work/midpoint:midpoint failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 1.193s, Critical Path: 0.89s
+INFO: 7 processes: 2 internal, 5 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+shell closed: exit status 1

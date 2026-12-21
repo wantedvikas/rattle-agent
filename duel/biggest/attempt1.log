@@ -1,0 +1,66 @@
+Computing main repo mapping: 
+
+INFO: Analyzed target //work/biggest:biggest (1 packages loaded, 6 targets configured).
+ERROR: /home/vscode/rattle/rattle/work/biggest/BUILD.bazel:3:15: Checking the theorem of //work/biggest:biggest failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //work/biggest:biggest) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name biggest --output bazel-out/k8-fastbuild/bin/work/biggest/biggest.theorem --threads 12 --logic-hashes bazel-out/k8-fastbuild/bin/bazel/logic.hashes ... (remaining 108 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `biggest` has goals that its tactic doesn't prove
+ --> work/biggest/src/lib.rt:6:1
+  |
+6 | pub fn biggest(items: &[u32]) -> u32
+  | ^
+    given loop-x : biggest-loop-x → Type κ
+      -- biggest-loop-x is { this-call : ThisCall; args : { items : slice-RefSlice-Value ℕ; }; items : slice-RefSlice-Value ℕ; best : ℕ; best-initial : ℕ; x-iterator : slice-iter-Iter-Value ℕ; x-iterator-initial : slice-iter-Iter-Value ℕ; target : Target; }
+      -- each loop's invariant is ⊤ until Invariants.antt gives these
+      this-call : ThisCall
+      args : { items : slice-RefSlice-Value ℕ; }
+      target : Target
+      target-width : address_space target ≡ 2 ^ usize_bits
+      wide_words : { pointer_size : target.pointer_size ≡ bits64; address_space : address_space target ≡ 2 ^ 64; }
+      ranges : { items-length : (2 * (length args.items.now)) < (address_space target); items-items : EachItem ℕ (λ item. item < (2 ^ 32)) args.items.now; }
+    goal in_bounds-items, line 9 : 0 < (length args.items.now)
+      element-items : { value : ℕ; is : get_elem? args.items.now 0 ≡ Some element-items.value; }
+      ranges-best : { best : element-items.value < (2 ^ 32); }
+      into_iter : { result : slice-iter-Iter-Value ℕ; ensures : { value : ⟦into_iter_gives self result⟧ where self = args.items, result = into_iter.result; }; }
+      loop-x : { best : ℕ; x-iterator : slice-iter-Iter-Value ℕ; is-finite : ((slice-iter-impl-Iterator-for-Iter-a-T-members ℕ).remaining.at_most loop-x.x-iterator) < endless; invariant : ⊤; }
+      ranges-loop-x : { best : loop-x.best < (2 ^ 32); }
+      borrow-next : { new : slice-iter-Iter-Value ℕ; }
+      next : { result : option-Option-Value (RefValue ℕ); ensures : { value : ⟦next_gives self.old result self.new⟧ where self = { old = loop-x.x-iterator; new = borrow-next.new; }, result = next.result; }; range-variants : { Some : (this-field-0 : RefValue ℕ) → (next.result ≡ option-Option-make-Some (RefValue ℕ) this-field-0) → this-field-0.now < (2 ^ 32); }; }
+      in-Some : { field-0 : RefValue ℕ; is : next.result ≡ option-Option-make-Some (RefValue ℕ) in-Some.field-0; }
+      ranges-x : { x : in-Some.field-0.now < (2 ^ 32); }
+      if-x-best : { best : ℕ; branch :
+      | inl way
+        if-x-best : { is : loop-x.best < in-Some.field-0.now; }
+        best-is : if-x-best.best ≡ in-Some.field-0.now
+      | inr way
+        if-x-best : { is : in-Some.field-0.now ≤ loop-x.best; }
+        best-is : if-x-best.best ≡ loop-x.best
+      }
+      ranges-if-x-best : { best : if-x-best.best < (2 ^ 32); }
+      -- no longer known: in-Some, ranges-x, if-x-best, ranges-if-x-best
+      in-None : { is : next.result ≡ option-Option-make-None (RefValue ℕ); }
+      drop-x-iterator : ⟦dropped self⟧ where self = borrow-next.new
+    goal returns, line 15 : ⟦(i : ℕ) → (v : ℕ) → item_at items.now i ≡ Some v → v ≤ result⟧ where items = args.items, result = loop-x.best
+    give those in proofs/Invariants.antt, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod invariants ⦃this_target : ThisTarget⦄ where
+      from Rattle.biggest.crate.given use biggest-given
+      abbrev pub biggest {𝓁} : biggest-given {𝓁, _}
+      biggest = record { loop-x = ..; }
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.biggest.crate.needs use biggest-in_bounds-items-goal
+      pub biggest-in_bounds-items {𝓁} : biggest-in_bounds-items-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      biggest-in_bounds-items known = grind_qf
+
+found 1 error
+INFO: Found 1 target...
+Target //work/biggest:biggest failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 3.302s, Critical Path: 2.86s
+INFO: 8 processes: 2 internal, 6 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+shell closed: exit status 1

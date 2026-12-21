@@ -95,6 +95,14 @@ Open this folder in Claude Code. The skill in `.claude/skills/rattle-agent` tell
 
 Other agents: point them at `.claude/skills/rattle-agent/SKILL.md`.
 
+## Claude vs Proof
+
+Claude wrote 10 everyday functions (money transfer, average, discount, binary-search midpoint...) the quick way. Rattle refused every one: 15 real bugs caught in 24 compiler runs, all 10 proved in the end.
+
+<p align="center"><a href="https://wantedvikas.github.io/rattle-agent/duel.html"><img src="docs/duel.gif" width="720" alt="Claude vs Proof scoreboard"></a></p>
+
+[Watch all 10](https://wantedvikas.github.io/rattle-agent/duel.html) · raw logs in [duel/](duel/)
+
 ## Bonus: a graphics card, rendered by a verified ray tracer
 
 Rattle ships a ray tracer whose math is proved against the rendering equation (the physics of light). Its scenes can only use two shapes, blocks and balls, so this GPU is thousands of them: bead-like fan blades, heatsink fins, gold contacts and lit rings.

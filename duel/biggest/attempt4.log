@@ -1,0 +1,8 @@
+Computing main repo mapping: 
+
+INFO: Analyzed target //work/biggest:biggest (1 packages loaded, 7 targets configured).
+INFO: Found 1 target...
+Target //work/biggest:biggest up-to-date:
+INFO: Elapsed time: 3.097s, Critical Path: 2.75s
+INFO: 4 processes: 5 action cache hit, 1 internal, 3 processwrapper-sandbox.
+INFO: Build completed successfully, 4 total actions

@@ -1,0 +1,13 @@
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn midpoint(lo: u32, hi: u32) -> u32
+    ensures low { lo ≤ hi → lo ≤ result }
+    ensures high { lo ≤ hi → result ≤ hi }
+{
+    if lo <= hi {
+        lo + (hi - lo) / 2
+    } else {
+        hi + (lo - hi) / 2
+    }
+}

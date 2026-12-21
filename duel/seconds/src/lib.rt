@@ -1,0 +1,9 @@
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn to_seconds(hours: u32, minutes: u32) -> Option<u32> {
+    if hours > 24 || minutes > 59 {
+        return None;
+    }
+    Some(hours * 3600 + minutes * 60)
+}

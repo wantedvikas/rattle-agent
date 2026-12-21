@@ -1,0 +1,11 @@
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn share(bill: u32, people: u32) -> Option<u32>
+    ensures { (r : ℕ) → result ≡ Some r → r * people ≤ bill }
+{
+    if people == 0 {
+        return None;
+    }
+    Some(bill / people)
+}

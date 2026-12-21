@@ -1,0 +1,34 @@
+Computing main repo mapping: 
+
+INFO: Analyzed target //work/split:split (1 packages loaded, 6 targets configured).
+ERROR: /home/vscode/rattle/rattle/work/split/BUILD.bazel:3:15: Checking the theorem of //work/split:split failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //work/split:split) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name split --output bazel-out/k8-fastbuild/bin/work/split/split.theorem --threads 12 --logic-hashes bazel-out/k8-fastbuild/bin/bazel/logic.hashes ... (remaining 108 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `share` has goals that its tactic doesn't prove
+ --> work/split/src/lib.rt:4:1
+  |
+4 | pub fn share(bill: u32, people: u32) -> u32
+  | ^
+      this-call : ThisCall
+      args : { bill : ℕ; people : ℕ; }
+      ranges : { bill : args.bill < (2 ^ 32); people : args.people < (2 ^ 32); }
+    goal nonzero_div-result, line 7 : 0 < args.people
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ 0 known.args.people`, at `known.args.people` = `0`, `known.args.bill` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.split.crate.needs use share-nonzero_div-result-goal
+      pub share-nonzero_div-result {𝓁} : share-nonzero_div-result-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      share-nonzero_div-result known = grind_qf
+
+found 1 error
+INFO: Found 1 target...
+Target //work/split:split failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 2.682s, Critical Path: 2.38s
+INFO: 8 processes: 2 internal, 6 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+shell closed: exit status 1

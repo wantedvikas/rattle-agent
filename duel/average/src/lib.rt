@@ -1,0 +1,16 @@
+#![targets("x86_64-linux")]
+
+#[total]
+pub fn average(items: &[u32]) -> Option<u32> {
+    if items.len() == 0 || items.len() > u32::MAX as usize {
+        return None;
+    }
+    let mut sum: u32 = 0;
+    for &x in items {
+        if sum > u32::MAX - x {
+            return None;
+        }
+        sum += x;
+    }
+    Some(sum / items.len() as u32)
+}

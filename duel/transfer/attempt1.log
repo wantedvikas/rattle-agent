@@ -1,0 +1,50 @@
+Starting local Bazel server (9.3.1) and connecting to it...
+Computing main repo mapping: 
+
+
+
+
+
+
+
+
+INFO: Analyzed target //work/transfer:transfer (174 packages loaded, 8146 targets configured).
+ERROR: /home/vscode/rattle/rattle/work/transfer/BUILD.bazel:3:15: Checking the theorem of //work/transfer:transfer failed: (Exit 1): rattle failed: error executing RattleTheorem command (from _library rule target //work/transfer:transfer) bazel-out/k8-fastbuild/bin/rattle theorem --crate-name transfer --output bazel-out/k8-fastbuild/bin/work/transfer/transfer.theorem --threads 12 --logic-hashes ... (remaining 109 arguments skipped)
+
+Use --sandbox_debug to see verbose messages from the sandbox and retain the sandbox build root for debugging
+error: `transfer` has goals that its tactic doesn't prove
+ --> work/transfer/src/lib.rt:4:1
+  |
+4 | pub fn transfer(from: u32, to: u32, amount: u32) -> (u32, u32)
+  | ^
+      this-call : ThisCall
+      args : { from : ℕ; to : ℕ; amount : ℕ; }
+      ranges : { from : args.from < (2 ^ 32); to : args.to < (2 ^ 32); amount : args.amount < (2 ^ 32); }
+    goal overflow_sub-result, line 7 : args.amount ≤ args.from
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌≤◌ known.args.amount known.args.from`, at `known.args.amount` = `1`, `known.args.from` = `0`, `known.args.to` = `0`
+    goal overflow_add-result, line 7 : (args.to + args.amount) < (2 ^ 32)
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Prim.Native.Nat.◌<◌ (Prim.Native.Nat.◌+◌ known.args.to known.args.amount) (Prim.Native.Nat.◌^◌ 2 32)`, at `known.args.to`
+      -- = `4294967295`, `known.args.amount` = `1`, `known.args.from` = `0`
+    goal returns, line 7 : ⟦result.0 + result.1 ≡ from + to⟧ where from = args.from, to = args.to, result = (args.from - args.amount, args.to + args.amount)
+      -- change the statement, or bring in a hypothesis that rules out the values shown — `grind_qf`: the goal does not follow.
+      -- The hypotheses hold, and the goal fails, where it asks for `Rattle.transfer.contracts.transfer-ensures-as-written {𝓁} record {} known.this-call known.args.from known.args.to known.args.amount (Prim.Native.Nat.◌-◌ known.args.from known.args.amount, Prim.Native.Nat.◌+◌ known.args.to known.args.amount)`
+      -- at `Prim.Native.Nat.◌-◌ known.args.from known.args.amount` = `0`, `known.args.amount` = `1`, `known.args.from` = `0`, `known.args.to` = `0`
+    if a goal is false, fix the code, its contract or an invariant
+    otherwise answer each goal in proofs/, like this:
+      from RattleGenerated.Prelude use ThisTarget
+      mod proofs ⦃this_target : ThisTarget⦄ where
+      from Rattle.transfer.crate.needs use transfer-overflow_sub-result-goal
+      pub transfer-overflow_sub-result {𝓁} : transfer-overflow_sub-result-goal {𝓁}
+      -- A tactic sees inside an `unfoldable` spec only with the line `unfolding NAME` here.
+      transfer-overflow_sub-result known = grind_qf
+
+found 1 error
+INFO: Found 1 target...
+Target //work/transfer:transfer failed to build
+Use --verbose_failures to see the command lines of failed build steps.
+INFO: Elapsed time: 486.327s, Critical Path: 469.09s
+INFO: 8 processes: 61 action cache hit, 2 internal, 6 processwrapper-sandbox.
+ERROR: Build did NOT complete successfully
+shell closed: exit status 1
