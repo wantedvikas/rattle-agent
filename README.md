@@ -95,6 +95,25 @@ Open this folder in Claude Code. The skill in `.claude/skills/rattle-agent` tell
 
 Other agents: point them at `.claude/skills/rattle-agent/SKILL.md`.
 
+## Bonus: a graphics card, rendered by a verified ray tracer
+
+Rattle ships a ray tracer whose math is proved against the rendering equation (the physics of light). Its scenes can only use two shapes, blocks and balls, so this GPU is thousands of them: bead-like fan blades, heatsink fins, gold contacts and lit rings.
+
+<p align="center"><img src="docs/gpu.jpg" width="720" alt="A three-fan graphics card rendered by Rattle's verified ray tracer"></p>
+
+1920x1080 in 24 seconds on the 4-core codespace (the ray tracer itself builds in about 10 minutes, once). Fun detail: Rattle first refused the scene, because one color channel was 255 and the proved renderer only accepts up to 254.
+
+To render it yourself, inside the codespace (or your Linux machine):
+
+    cd ~/rattle/rattle/examples/ray_tracer/scenes/src
+    cp /workspaces/rattle-agent/scenes/gpu.rs .   # or the path of your own clone
+    sed -i 's/^mod desk;/mod desk;\nmod gpu;/; s/        "desk" => Some(desk::scene(width, height)),/&\n        "gpu" => Some(gpu::scene(width, height)),/' lib.rt
+    cd ~/rattle/rattle
+    ~/bin/bazel build //examples/ray_tracer/demo
+    ./bazel-bin/examples/ray_tracer/demo/demo fast gpu 1920 1080 > gpu.ppm
+
+`gpu.ppm` opens in most image viewers, or convert it with `ffmpeg -i gpu.ppm gpu.png`. The scene code is [scenes/gpu.rs](scenes/gpu.rs).
+
 ## Honest limits
 
 - Rattle is a research preview from Anthropic. It is not security audited and has known holes; don't use it for production. See its [threat model](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md).
@@ -104,4 +123,4 @@ Other agents: point them at `.claude/skills/rattle-agent/SKILL.md`.
 
 ## License
 
-MIT for this repo. `demo/sift` is adapted from Rattle's skill (Apache-2.0).
+MIT for this repo. `demo/sift` is adapted from Rattle's skill, and `scenes/gpu.rs` builds on Rattle's ray tracer scene tools; both are Apache-2.0.

@@ -22,3 +22,4 @@ SOFTWARE.
 
 demo/sift is adapted from the example in Anthropic's Rattle skill, licensed
 under the Apache License 2.0 (https://github.com/anthropics/rattle).
+scenes/gpu.rs uses Rattle's ray tracer scene tools and is also Apache-2.0.
