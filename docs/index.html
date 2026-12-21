@@ -169,7 +169,7 @@ const LINES = [
   ['', '}'],
 ];
 const NUMS = [18, 19, 21, 22, 23, 24, 25, 28, 29, 30, 31];
-let bug = false, busy = false;
+let bug = false, busy = false, token = 0;
 const $ = (id) => document.getElementById(id);
 function drawCode() {
   $('code').innerHTML = LINES.map(([cls, t], k) =>
@@ -182,6 +182,7 @@ function drawArr(at) {
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function walk() {
+  const my = token;
   const last = bug ? LIST.length : LIST.length - 1;
   for (let i = 0; i <= last; i++) {
     drawArr(i);
@@ -189,6 +190,7 @@ async function walk() {
       ? `i = <b>${i}</b>: is ${i} ${bug ? '&lt;=' : '&lt;'} 4? yes. items[${i}] = ${LIST[i]}, not 5. Next.`
       : `i = <b>4</b>: is 4 &lt;= 4? <b>yes</b>. items[4] = <span class="bad">nothing there. Reads outside the list!</span>`;
     await sleep(900);
+    if (my !== token) return;
   }
   if (!bug) $('step').innerHTML = 'i = <b>4</b>: is 4 &lt; 4? <b>no</b>. Loop stops, returns None. Never left the list.';
 }
@@ -216,19 +218,25 @@ const FIXED = [
 ];
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 async function run() {
-  if (busy) return; busy = true; $('run').disabled = true; $('verdict').className = 'verdict';
+  if (busy) return; busy = true; const my = token; $('run').disabled = true; $('verdict').className = 'verdict';
   const out = $('out');
   out.innerHTML = '<span class="p">$ scripts/rcheck demo/sift</span>\n<span>checking every proof…</span>\n';
   walk();
   await sleep(1400);
-  for (const [c, t] of bug ? BROKEN : FIXED) { out.innerHTML += `<span class="${c}">${esc(t)}</span>\n`; out.scrollTop = 1e6; await sleep(140); }
+  for (const [c, t] of bug ? BROKEN : FIXED) { out.innerHTML += `<span class="${c}">${esc(t)}</span>\n`; out.scrollTop = 1e6; await sleep(140); if (my !== token) { busy = false; $('run').disabled = false; return; } }
   const v = $('verdict');
   if (bug) { v.className = 'verdict bad'; v.innerHTML = 'Refused. Line 25 can\'t be proved safe.<span>The goal says "i must be less than the length". With &lt;= the loop runs once more with i equal to the length, so items[i] reads outside the list. Rattle won\'t build it.</span>'; }
   else { v.className = 'verdict ok'; v.innerHTML = 'Proved. Every items[i] stays inside the list, for every possible input.<span>Not "the tests passed": the compiler checked a proof that covers all lists and all keys.</span>'; }
   busy = false; $('run').disabled = false;
 }
-$('tLt').onclick = () => { bug = false; $('tLt').classList.add('on'); $('tLe').classList.remove('on'); drawCode(); drawArr(-1); };
-$('tLe').onclick = () => { bug = true; $('tLe').classList.add('on'); $('tLt').classList.remove('on'); drawCode(); drawArr(-1); };
+function pick(b) {
+  token++; busy = false; $('run').disabled = false;
+  bug = b; $('tLe').classList.toggle('on', b); $('tLt').classList.toggle('on', !b);
+  drawCode(); drawArr(-1); $('step').textContent = 'Press "Check with Rattle" or "Walk the loop".';
+  $('out').innerHTML = '<span class="p">$ scripts/rcheck demo/sift</span>'; $('verdict').className = 'verdict';
+}
+$('tLt').onclick = () => pick(false);
+$('tLe').onclick = () => pick(true);
 $('run').onclick = run;
 $('walk').onclick = () => { if (!busy) walk(); };
 drawCode(); drawArr(-1);

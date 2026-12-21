@@ -11,6 +11,8 @@
   <img src="https://img.shields.io/badge/Mac%20%7C%20Windows%20%7C%20Linux-client-555?style=flat-square" alt="Mac, Windows, Linux">
 </p>
 
+<p align="center"><a href="https://wantedvikas.github.io/rattle-agent/"><img src="docs/demo.gif" width="720" alt="Demo: switching i < len to i <= len makes Rattle refuse the build"></a></p>
+
 <p align="center"><b><a href="https://wantedvikas.github.io/rattle-agent/">Try the live demo</a></b>: flip one character and watch the compiler refuse the bug.</p>
 
 Run Anthropic's new verified language [Rattle](https://github.com/anthropics/rattle) from a Mac or Windows laptop, and let an AI coding agent (Claude Code, or any agent that reads skills) write the proofs.
